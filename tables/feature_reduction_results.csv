@@ -1,0 +1,3 @@
+Model,Feature Count,F1 Score
+Original Final Logistic Regression,51,0.670416
+Reduced Feature Logistic Regression,20,0.6588523201532827

@@ -1,0 +1,2 @@
+Model,Split Method,Best Parameters,Accuracy,Precision,Recall,F1 Score
+Tuned SVM,StratifiedGroupKFold,"{'C': 1, 'gamma': 0.01, 'kernel': 'rbf'}",0.5753472222222222,0.5760877982683231,0.5753472222222222,0.5565249723896513

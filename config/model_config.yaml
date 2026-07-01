@@ -1,0 +1,4 @@
+classification_model: tuned_logistic_regression.pkl
+regression_model: linear_regression.pkl
+
+random_state: 42

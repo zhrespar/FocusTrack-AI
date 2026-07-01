@@ -1,0 +1,121 @@
+session_id,user_id,user_persona,work_context,cognitive_load,session_label,task_goal,interval_seconds,session_duration_minutes,records_in_session,session_start,session_end,collection_week
+S0001,U14,Report Writer,Content Creation,Medium,Deep Focus,write/edit report or content,5,30,360,2026-05-18T09:45:00,2026-05-18T10:15:00,2026-05-18 to 2026-05-25
+S0002,U05,Data Analyst,Administrative Work,Low,Deep Focus,"email, calendar and document management",5,30,360,2026-05-18T10:00:00,2026-05-18T10:30:00,2026-05-18 to 2026-05-25
+S0003,U10,Backend Developer,Content Creation,Medium,Productive,write/edit report or content,5,30,360,2026-05-18T10:35:00,2026-05-18T11:05:00,2026-05-18 to 2026-05-25
+S0004,U01,Fast Coder,Technical Research,Medium,Productive,search and synthesize technical information,5,30,360,2026-05-18T10:40:00,2026-05-18T11:10:00,2026-05-18 to 2026-05-25
+S0005,U02,Slow Coder,Content Creation,Medium,Distracted,write/edit report or content,5,30,360,2026-05-18T13:00:00,2026-05-18T13:30:00,2026-05-18 to 2026-05-25
+S0006,U06,Multitasker,Software Development,High,Productive,implement/debug code,5,30,360,2026-05-18T13:05:00,2026-05-18T13:35:00,2026-05-18 to 2026-05-25
+S0007,U11,Frontend Developer,Administrative Work,Low,Productive,"email, calendar and document management",5,30,360,2026-05-18T13:05:00,2026-05-18T13:35:00,2026-05-18 to 2026-05-25
+S0008,U15,General Office User,Learning & Course Study,High,Deep Focus,study course material and take notes,5,30,360,2026-05-18T13:10:00,2026-05-18T13:40:00,2026-05-18 to 2026-05-25
+S0009,U07,Focused Student,Software Development,High,Deep Focus,implement/debug code,5,30,360,2026-05-18T13:45:00,2026-05-18T14:15:00,2026-05-18 to 2026-05-25
+S0010,U03,Technical Researcher,Learning & Course Study,High,Deep Focus,study course material and take notes,5,30,360,2026-05-18T15:30:00,2026-05-18T16:00:00,2026-05-18 to 2026-05-25
+S0011,U12,QA Engineer,Software Development,High,Fake Productive,implement/debug code,5,30,360,2026-05-18T16:15:00,2026-05-18T16:45:00,2026-05-18 to 2026-05-25
+S0012,U04,Academic Writer,Data Analysis,High,Productive,analyze dataset or notebook,5,30,360,2026-05-18T17:00:00,2026-05-18T17:30:00,2026-05-18 to 2026-05-25
+S0013,U08,Distracted Student,Content Creation,Medium,Productive,write/edit report or content,5,30,360,2026-05-18T17:10:00,2026-05-18T17:40:00,2026-05-18 to 2026-05-25
+S0014,U13,Course Learner,Technical Research,Medium,Deep Focus,search and synthesize technical information,5,30,360,2026-05-18T20:20:00,2026-05-18T20:50:00,2026-05-18 to 2026-05-25
+S0015,U09,Project Manager,Learning & Course Study,High,Productive,study course material and take notes,5,30,360,2026-05-18T21:00:00,2026-05-18T21:30:00,2026-05-18 to 2026-05-25
+S0016,U09,Project Manager,Administrative Work,Low,Productive,"email, calendar and document management",5,30,360,2026-05-19T10:00:00,2026-05-19T10:30:00,2026-05-18 to 2026-05-25
+S0017,U05,Data Analyst,Software Development,High,Productive,implement/debug code,5,30,360,2026-05-19T10:35:00,2026-05-19T11:05:00,2026-05-18 to 2026-05-25
+S0018,U14,Report Writer,Content Creation,Medium,Fake Productive,write/edit report or content,5,30,360,2026-05-19T11:20:00,2026-05-19T11:50:00,2026-05-18 to 2026-05-25
+S0019,U01,Fast Coder,Content Creation,Medium,Deep Focus,write/edit report or content,5,30,360,2026-05-19T11:25:00,2026-05-19T11:55:00,2026-05-18 to 2026-05-25
+S0020,U10,Backend Developer,Administrative Work,Low,Deep Focus,"email, calendar and document management",5,30,360,2026-05-19T11:25:00,2026-05-19T11:55:00,2026-05-18 to 2026-05-25
+S0021,U06,Multitasker,Technical Research,Medium,Productive,search and synthesize technical information,5,30,360,2026-05-19T13:10:00,2026-05-19T13:40:00,2026-05-18 to 2026-05-25
+S0022,U02,Slow Coder,Administrative Work,Low,Deep Focus,"email, calendar and document management",5,30,360,2026-05-19T15:20:00,2026-05-19T15:50:00,2026-05-18 to 2026-05-25
+S0023,U07,Focused Student,Content Creation,Medium,Productive,write/edit report or content,5,30,360,2026-05-19T15:30:00,2026-05-19T16:00:00,2026-05-18 to 2026-05-25
+S0024,U15,General Office User,Learning & Course Study,High,Deep Focus,study course material and take notes,5,30,360,2026-05-19T15:30:00,2026-05-19T16:00:00,2026-05-18 to 2026-05-25
+S0025,U11,Frontend Developer,Software Development,High,Fake Productive,implement/debug code,5,30,360,2026-05-19T16:10:00,2026-05-19T16:40:00,2026-05-18 to 2026-05-25
+S0026,U03,Technical Researcher,Data Analysis,High,Deep Focus,analyze dataset or notebook,5,30,360,2026-05-19T17:00:00,2026-05-19T17:30:00,2026-05-18 to 2026-05-25
+S0027,U08,Distracted Student,Learning & Course Study,High,Distracted,study course material and take notes,5,30,360,2026-05-19T19:45:00,2026-05-19T20:15:00,2026-05-18 to 2026-05-25
+S0028,U12,QA Engineer,Technical Research,Medium,Deep Focus,search and synthesize technical information,5,30,360,2026-05-19T20:30:00,2026-05-19T21:00:00,2026-05-18 to 2026-05-25
+S0029,U13,Course Learner,Learning & Course Study,High,Distracted,study course material and take notes,5,30,360,2026-05-19T21:05:00,2026-05-19T21:35:00,2026-05-18 to 2026-05-25
+S0030,U04,Academic Writer,Administrative Work,Low,Distracted,"email, calendar and document management",5,30,360,2026-05-19T21:10:00,2026-05-19T21:40:00,2026-05-18 to 2026-05-25
+S0031,U04,Academic Writer,Software Development,High,Productive,implement/debug code,5,30,360,2026-05-20T09:00:00,2026-05-20T09:30:00,2026-05-18 to 2026-05-25
+S0032,U12,QA Engineer,Content Creation,Medium,Productive,write/edit report or content,5,30,360,2026-05-20T09:05:00,2026-05-20T09:35:00,2026-05-18 to 2026-05-25
+S0033,U13,Course Learner,Technical Research,Medium,Fake Productive,search and synthesize technical information,5,30,360,2026-05-20T09:45:00,2026-05-20T10:15:00,2026-05-18 to 2026-05-25
+S0034,U09,Project Manager,Technical Research,Medium,Fake Productive,search and synthesize technical information,5,30,360,2026-05-20T10:45:00,2026-05-20T11:15:00,2026-05-18 to 2026-05-25
+S0035,U01,Fast Coder,Learning & Course Study,High,Fake Productive,study course material and take notes,5,30,360,2026-05-20T13:50:00,2026-05-20T14:20:00,2026-05-18 to 2026-05-25
+S0036,U05,Data Analyst,Software Development,High,Productive,implement/debug code,5,30,360,2026-05-20T13:55:00,2026-05-20T14:25:00,2026-05-18 to 2026-05-25
+S0037,U14,Report Writer,Software Development,High,Distracted,implement/debug code,5,30,360,2026-05-20T14:30:00,2026-05-20T15:00:00,2026-05-18 to 2026-05-25
+S0038,U10,Backend Developer,Software Development,High,Productive,implement/debug code,5,30,360,2026-05-20T14:40:00,2026-05-20T15:10:00,2026-05-18 to 2026-05-25
+S0039,U06,Multitasker,Technical Research,Medium,Fake Productive,search and synthesize technical information,5,30,360,2026-05-20T16:05:00,2026-05-20T16:35:00,2026-05-18 to 2026-05-25
+S0040,U02,Slow Coder,Data Analysis,High,Fake Productive,analyze dataset or notebook,5,30,360,2026-05-20T16:15:00,2026-05-20T16:45:00,2026-05-18 to 2026-05-25
+S0041,U11,Frontend Developer,Data Analysis,High,Distracted,analyze dataset or notebook,5,30,360,2026-05-20T16:15:00,2026-05-20T16:45:00,2026-05-18 to 2026-05-25
+S0042,U15,General Office User,Administrative Work,Low,Productive,"email, calendar and document management",5,30,360,2026-05-20T17:00:00,2026-05-20T17:30:00,2026-05-18 to 2026-05-25
+S0043,U07,Focused Student,Content Creation,Medium,Distracted,write/edit report or content,5,30,360,2026-05-20T17:10:00,2026-05-20T17:40:00,2026-05-18 to 2026-05-25
+S0044,U03,Technical Researcher,Learning & Course Study,High,Distracted,study course material and take notes,5,30,360,2026-05-20T20:25:00,2026-05-20T20:55:00,2026-05-18 to 2026-05-25
+S0045,U08,Distracted Student,Data Analysis,High,Distracted,analyze dataset or notebook,5,30,360,2026-05-20T21:15:00,2026-05-20T21:45:00,2026-05-18 to 2026-05-25
+S0046,U07,Focused Student,Data Analysis,High,Productive,analyze dataset or notebook,5,30,360,2026-05-21T09:00:00,2026-05-21T09:30:00,2026-05-18 to 2026-05-25
+S0047,U12,QA Engineer,Data Analysis,High,Productive,analyze dataset or notebook,5,30,360,2026-05-21T09:50:00,2026-05-21T10:20:00,2026-05-18 to 2026-05-25
+S0048,U03,Technical Researcher,Software Development,High,Distracted,implement/debug code,5,30,360,2026-05-21T09:55:00,2026-05-21T10:25:00,2026-05-18 to 2026-05-25
+S0049,U04,Academic Writer,Data Analysis,High,Productive,analyze dataset or notebook,5,30,360,2026-05-21T11:15:00,2026-05-21T11:45:00,2026-05-18 to 2026-05-25
+S0050,U08,Distracted Student,Administrative Work,Low,Distracted,"email, calendar and document management",5,30,360,2026-05-21T11:20:00,2026-05-21T11:50:00,2026-05-18 to 2026-05-25
+S0051,U13,Course Learner,Data Analysis,High,Deep Focus,analyze dataset or notebook,5,30,360,2026-05-21T11:20:00,2026-05-21T11:50:00,2026-05-18 to 2026-05-25
+S0052,U09,Project Manager,Software Development,High,Deep Focus,implement/debug code,5,30,360,2026-05-21T14:00:00,2026-05-21T14:30:00,2026-05-18 to 2026-05-25
+S0053,U05,Data Analyst,Content Creation,Medium,Deep Focus,write/edit report or content,5,30,360,2026-05-21T14:40:00,2026-05-21T15:10:00,2026-05-18 to 2026-05-25
+S0054,U10,Backend Developer,Learning & Course Study,High,Distracted,study course material and take notes,5,30,360,2026-05-21T15:15:00,2026-05-21T15:45:00,2026-05-18 to 2026-05-25
+S0055,U14,Report Writer,Administrative Work,Low,Distracted,"email, calendar and document management",5,30,360,2026-05-21T16:05:00,2026-05-21T16:35:00,2026-05-18 to 2026-05-25
+S0056,U01,Fast Coder,Data Analysis,High,Distracted,analyze dataset or notebook,5,30,360,2026-05-21T16:15:00,2026-05-21T16:45:00,2026-05-18 to 2026-05-25
+S0057,U06,Multitasker,Content Creation,Medium,Distracted,write/edit report or content,5,30,360,2026-05-21T17:15:00,2026-05-21T17:45:00,2026-05-18 to 2026-05-25
+S0058,U02,Slow Coder,Data Analysis,High,Productive,analyze dataset or notebook,5,30,360,2026-05-21T19:35:00,2026-05-21T20:05:00,2026-05-18 to 2026-05-25
+S0059,U15,General Office User,Software Development,High,Fake Productive,implement/debug code,5,30,360,2026-05-21T20:15:00,2026-05-21T20:45:00,2026-05-18 to 2026-05-25
+S0060,U11,Frontend Developer,Content Creation,Medium,Productive,write/edit report or content,5,30,360,2026-05-21T21:15:00,2026-05-21T21:45:00,2026-05-18 to 2026-05-25
+S0061,U07,Focused Student,Learning & Course Study,High,Productive,study course material and take notes,5,30,360,2026-05-22T09:45:00,2026-05-22T10:15:00,2026-05-18 to 2026-05-25
+S0062,U03,Technical Researcher,Technical Research,Medium,Productive,search and synthesize technical information,5,30,360,2026-05-22T10:45:00,2026-05-22T11:15:00,2026-05-18 to 2026-05-25
+S0063,U08,Distracted Student,Software Development,High,Deep Focus,implement/debug code,5,30,360,2026-05-22T11:15:00,2026-05-22T11:45:00,2026-05-18 to 2026-05-25
+S0064,U12,QA Engineer,Technical Research,Medium,Distracted,search and synthesize technical information,5,30,360,2026-05-22T13:15:00,2026-05-22T13:45:00,2026-05-18 to 2026-05-25
+S0065,U13,Course Learner,Technical Research,Medium,Productive,search and synthesize technical information,5,30,360,2026-05-22T14:35:00,2026-05-22T15:05:00,2026-05-18 to 2026-05-25
+S0066,U04,Academic Writer,Content Creation,Medium,Fake Productive,write/edit report or content,5,30,360,2026-05-22T14:40:00,2026-05-22T15:10:00,2026-05-18 to 2026-05-25
+S0067,U05,Data Analyst,Learning & Course Study,High,Fake Productive,study course material and take notes,5,30,360,2026-05-22T15:15:00,2026-05-22T15:45:00,2026-05-18 to 2026-05-25
+S0068,U09,Project Manager,Technical Research,Medium,Distracted,search and synthesize technical information,5,30,360,2026-05-22T16:05:00,2026-05-22T16:35:00,2026-05-18 to 2026-05-25
+S0069,U01,Fast Coder,Administrative Work,Low,Productive,"email, calendar and document management",5,30,360,2026-05-22T19:30:00,2026-05-22T20:00:00,2026-05-18 to 2026-05-25
+S0070,U14,Report Writer,Software Development,High,Productive,implement/debug code,5,30,360,2026-05-22T19:30:00,2026-05-22T20:00:00,2026-05-18 to 2026-05-25
+S0071,U06,Multitasker,Data Analysis,High,Distracted,analyze dataset or notebook,5,30,360,2026-05-22T20:15:00,2026-05-22T20:45:00,2026-05-18 to 2026-05-25
+S0072,U10,Backend Developer,Learning & Course Study,High,Productive,study course material and take notes,5,30,360,2026-05-22T20:15:00,2026-05-22T20:45:00,2026-05-18 to 2026-05-25
+S0073,U15,General Office User,Technical Research,Medium,Distracted,search and synthesize technical information,5,30,360,2026-05-22T20:25:00,2026-05-22T20:55:00,2026-05-18 to 2026-05-25
+S0074,U02,Slow Coder,Data Analysis,High,Deep Focus,analyze dataset or notebook,5,30,360,2026-05-22T21:05:00,2026-05-22T21:35:00,2026-05-18 to 2026-05-25
+S0075,U11,Frontend Developer,Learning & Course Study,High,Distracted,study course material and take notes,5,30,360,2026-05-22T21:05:00,2026-05-22T21:35:00,2026-05-18 to 2026-05-25
+S0076,U02,Slow Coder,Learning & Course Study,High,Productive,study course material and take notes,5,30,360,2026-05-23T09:00:00,2026-05-23T09:30:00,2026-05-18 to 2026-05-25
+S0077,U06,Multitasker,Learning & Course Study,High,Productive,study course material and take notes,5,30,360,2026-05-23T09:50:00,2026-05-23T10:20:00,2026-05-18 to 2026-05-25
+S0078,U11,Frontend Developer,Learning & Course Study,High,Deep Focus,study course material and take notes,5,30,360,2026-05-23T10:35:00,2026-05-23T11:05:00,2026-05-18 to 2026-05-25
+S0079,U15,General Office User,Content Creation,Medium,Productive,write/edit report or content,5,30,360,2026-05-23T10:45:00,2026-05-23T11:15:00,2026-05-18 to 2026-05-25
+S0080,U07,Focused Student,Software Development,High,Productive,implement/debug code,5,30,360,2026-05-23T11:15:00,2026-05-23T11:45:00,2026-05-18 to 2026-05-25
+S0081,U03,Technical Researcher,Content Creation,Medium,Productive,write/edit report or content,5,30,360,2026-05-23T13:05:00,2026-05-23T13:35:00,2026-05-18 to 2026-05-25
+S0082,U08,Distracted Student,Technical Research,Medium,Deep Focus,search and synthesize technical information,5,30,360,2026-05-23T14:00:00,2026-05-23T14:30:00,2026-05-18 to 2026-05-25
+S0083,U12,QA Engineer,Administrative Work,Low,Distracted,"email, calendar and document management",5,30,360,2026-05-23T14:40:00,2026-05-23T15:10:00,2026-05-18 to 2026-05-25
+S0084,U04,Academic Writer,Learning & Course Study,High,Deep Focus,study course material and take notes,5,30,360,2026-05-23T14:45:00,2026-05-23T15:15:00,2026-05-18 to 2026-05-25
+S0085,U09,Project Manager,Content Creation,Medium,Distracted,write/edit report or content,5,30,360,2026-05-23T17:00:00,2026-05-23T17:30:00,2026-05-18 to 2026-05-25
+S0086,U13,Course Learner,Software Development,High,Productive,implement/debug code,5,30,360,2026-05-23T17:15:00,2026-05-23T17:45:00,2026-05-18 to 2026-05-25
+S0087,U01,Fast Coder,Software Development,High,Productive,implement/debug code,5,30,360,2026-05-23T20:15:00,2026-05-23T20:45:00,2026-05-18 to 2026-05-25
+S0088,U10,Backend Developer,Learning & Course Study,High,Deep Focus,study course material and take notes,5,30,360,2026-05-23T20:15:00,2026-05-23T20:45:00,2026-05-18 to 2026-05-25
+S0089,U05,Data Analyst,Data Analysis,High,Distracted,analyze dataset or notebook,5,30,360,2026-05-23T20:30:00,2026-05-23T21:00:00,2026-05-18 to 2026-05-25
+S0090,U14,Report Writer,Technical Research,Medium,Productive,search and synthesize technical information,5,30,360,2026-05-23T21:05:00,2026-05-23T21:35:00,2026-05-18 to 2026-05-25
+S0091,U14,Report Writer,Content Creation,Medium,Productive,write/edit report or content,5,30,360,2026-05-24T09:15:00,2026-05-24T09:45:00,2026-05-18 to 2026-05-25
+S0092,U01,Fast Coder,Technical Research,Medium,Distracted,search and synthesize technical information,5,30,360,2026-05-24T09:55:00,2026-05-24T10:25:00,2026-05-18 to 2026-05-25
+S0093,U06,Multitasker,Software Development,High,Deep Focus,implement/debug code,5,30,360,2026-05-24T09:55:00,2026-05-24T10:25:00,2026-05-18 to 2026-05-25
+S0094,U10,Backend Developer,Data Analysis,High,Fake Productive,analyze dataset or notebook,5,30,360,2026-05-24T10:30:00,2026-05-24T11:00:00,2026-05-18 to 2026-05-25
+S0095,U11,Frontend Developer,Administrative Work,Low,Productive,"email, calendar and document management",5,30,360,2026-05-24T11:20:00,2026-05-24T11:50:00,2026-05-18 to 2026-05-25
+S0096,U02,Slow Coder,Content Creation,Medium,Productive,write/edit report or content,5,30,360,2026-05-24T13:00:00,2026-05-24T13:30:00,2026-05-18 to 2026-05-25
+S0097,U07,Focused Student,Technical Research,Medium,Distracted,search and synthesize technical information,5,30,360,2026-05-24T13:05:00,2026-05-24T13:35:00,2026-05-18 to 2026-05-25
+S0098,U15,General Office User,Learning & Course Study,High,Distracted,study course material and take notes,5,30,360,2026-05-24T13:10:00,2026-05-24T13:40:00,2026-05-18 to 2026-05-25
+S0099,U12,QA Engineer,Administrative Work,Low,Productive,"email, calendar and document management",5,30,360,2026-05-24T14:35:00,2026-05-24T15:05:00,2026-05-18 to 2026-05-25
+S0100,U03,Technical Researcher,Software Development,High,Fake Productive,implement/debug code,5,30,360,2026-05-24T15:30:00,2026-05-24T16:00:00,2026-05-18 to 2026-05-25
+S0101,U08,Distracted Student,Administrative Work,Low,Fake Productive,"email, calendar and document management",5,30,360,2026-05-24T16:10:00,2026-05-24T16:40:00,2026-05-18 to 2026-05-25
+S0102,U13,Course Learner,Technical Research,Medium,Distracted,search and synthesize technical information,5,30,360,2026-05-24T17:15:00,2026-05-24T17:45:00,2026-05-18 to 2026-05-25
+S0103,U04,Academic Writer,Data Analysis,High,Deep Focus,analyze dataset or notebook,5,30,360,2026-05-24T19:30:00,2026-05-24T20:00:00,2026-05-18 to 2026-05-25
+S0104,U09,Project Manager,Learning & Course Study,High,Deep Focus,study course material and take notes,5,30,360,2026-05-24T20:20:00,2026-05-24T20:50:00,2026-05-18 to 2026-05-25
+S0105,U05,Data Analyst,Administrative Work,Low,Distracted,"email, calendar and document management",5,30,360,2026-05-24T21:10:00,2026-05-24T21:40:00,2026-05-18 to 2026-05-25
+S0106,U09,Project Manager,Data Analysis,High,Productive,analyze dataset or notebook,5,30,360,2026-05-25T09:50:00,2026-05-25T10:20:00,2026-05-18 to 2026-05-25
+S0107,U05,Data Analyst,Software Development,High,Productive,implement/debug code,5,30,360,2026-05-25T09:55:00,2026-05-25T10:25:00,2026-05-18 to 2026-05-25
+S0108,U10,Backend Developer,Administrative Work,Low,Distracted,"email, calendar and document management",5,30,360,2026-05-25T10:45:00,2026-05-25T11:15:00,2026-05-18 to 2026-05-25
+S0109,U14,Report Writer,Learning & Course Study,High,Deep Focus,study course material and take notes,5,30,360,2026-05-25T10:45:00,2026-05-25T11:15:00,2026-05-18 to 2026-05-25
+S0110,U01,Fast Coder,Content Creation,Medium,Deep Focus,write/edit report or content,5,30,360,2026-05-25T11:20:00,2026-05-25T11:50:00,2026-05-18 to 2026-05-25
+S0111,U06,Multitasker,Content Creation,Medium,Deep Focus,write/edit report or content,5,30,360,2026-05-25T11:30:00,2026-05-25T12:00:00,2026-05-18 to 2026-05-25
+S0112,U11,Frontend Developer,Software Development,High,Deep Focus,implement/debug code,5,30,360,2026-05-25T13:45:00,2026-05-25T14:15:00,2026-05-18 to 2026-05-25
+S0113,U15,General Office User,Technical Research,Medium,Productive,search and synthesize technical information,5,30,360,2026-05-25T14:00:00,2026-05-25T14:30:00,2026-05-18 to 2026-05-25
+S0114,U02,Slow Coder,Learning & Course Study,High,Distracted,study course material and take notes,5,30,360,2026-05-25T14:30:00,2026-05-25T15:00:00,2026-05-18 to 2026-05-25
+S0115,U07,Focused Student,Content Creation,Medium,Deep Focus,write/edit report or content,5,30,360,2026-05-25T14:40:00,2026-05-25T15:10:00,2026-05-18 to 2026-05-25
+S0116,U12,QA Engineer,Technical Research,Medium,Deep Focus,search and synthesize technical information,5,30,360,2026-05-25T16:00:00,2026-05-25T16:30:00,2026-05-18 to 2026-05-25
+S0117,U03,Technical Researcher,Data Analysis,High,Productive,analyze dataset or notebook,5,30,360,2026-05-25T17:05:00,2026-05-25T17:35:00,2026-05-18 to 2026-05-25
+S0118,U08,Distracted Student,Learning & Course Study,High,Productive,study course material and take notes,5,30,360,2026-05-25T20:15:00,2026-05-25T20:45:00,2026-05-18 to 2026-05-25
+S0119,U13,Course Learner,Content Creation,Medium,Productive,write/edit report or content,5,30,360,2026-05-25T20:25:00,2026-05-25T20:55:00,2026-05-18 to 2026-05-25
+S0120,U04,Academic Writer,Administrative Work,Low,Distracted,"email, calendar and document management",5,30,360,2026-05-25T21:10:00,2026-05-25T21:40:00,2026-05-18 to 2026-05-25

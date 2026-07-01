@@ -1,0 +1,1159 @@
+\documentclass[conference]{IEEEtran}
+
+% =====================================================
+% PACKAGES
+% =====================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{placeins}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+
+% =====================================================
+% PAGE SETTINGS
+% =====================================================
+
+\renewcommand{\arraystretch}{1.05}
+\setlength{\tabcolsep}{1.2pt}
+\captionsetup{font=small, labelfont=bf}
+\setlist[itemize]{leftmargin=*}
+\setlist[enumerate]{leftmargin=*}
+\sloppy
+
+\setlength{\textfloatsep}{4pt plus 1pt minus 1pt}
+\setlength{\floatsep}{7pt plus 1pt minus 1pt}
+\setlength{\intextsep}{4pt plus 1pt minus 1pt}
+\captionsetup{skip=2pt}
+
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.90}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{5}
+\setcounter{bottomnumber}{5}
+\setcounter{totalnumber}{10}
+
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    urlcolor=blue
+}
+
+% =====================================================
+% SAFE FIGURE COMMANDS
+% =====================================================
+\newcommand{\widefig}[3]{
+\begin{figure}[!htbp]
+\centering
+\IfFileExists{#1}{
+\includegraphics[width=\columnwidth,height=0.30\textheight,keepaspectratio]{#1}
+}{
+\fbox{\parbox{0.9\columnwidth}{\centering Missing figure: \detokenize{#1}}}
+}
+\caption{#2}
+\label{#3}
+\end{figure}
+}
+
+\newcommand{\midfig}[3]{
+\begin{figure}[!htbp]
+\centering
+\IfFileExists{#1}{
+\includegraphics[width=\columnwidth,height=0.30\textheight,keepaspectratio]{#1}
+}{
+\fbox{\parbox{0.9\columnwidth}{\centering Missing figure: \detokenize{#1}}}
+}
+\caption{#2}
+\label{#3}
+\end{figure}
+}
+
+\newcommand{\smallfig}[3]{
+\begin{figure}[!htbp]
+\centering
+\IfFileExists{#1}{
+\includegraphics[width=0.9\columnwidth,height=0.24\textheight,keepaspectratio]{#1}
+}{
+\fbox{\parbox{0.9\columnwidth}{\centering Missing figure: \detokenize{#1}}}
+}
+\caption{#2}
+\label{#3}
+\end{figure}
+}
+
+% =====================================================
+% DOCUMENT START
+% =====================================================
+
+\title{FocusTrack AI: Machine Learning-Based Behavioral Productivity Classification and Score Prediction System}
+
+\author{\IEEEauthorblockN{Zahra Esparghami}
+\IEEEauthorblockA{Department of Computer Engineering\\
+Biruni University\\
+Istanbul, Turkey\\
+\texttt{zesparghami@gmail.com}}}
+
+\begin{document}
+\maketitle
+
+% =====================================================
+% ABSTRACT
+% =====================================================
+\begin{abstract}
+This report presents \textbf{FocusTrack AI}, a machine learning-based behavioral productivity analysis system designed to classify digital work sessions and estimate productivity scores using user-computer interaction data. The motivation behind this project is that traditional productivity tracking methods, such as manual time tracking, self-reported productivity scores, application usage duration, or simple screen-time summaries, are not sufficient to understand the real quality of a work session. A user may appear active in a productive application while still being distracted due to frequent context switching, long idle periods, excessive scrolling, or unrelated application usage. Therefore, this project proposes a context-aware and behavior-based productivity prediction pipeline.
+
+Unlike projects that rely only on public datasets, FocusTrack AI is built around a custom behavioral productivity dataset and a session-based data collection protocol. Each digital work session is represented as a 30-minute period divided into 5-second intervals. During each interval, the system records privacy-preserving behavioral metadata such as typing count, typing speed, mouse movement distance, mouse speed, scroll count, scroll intensity, idle time, idle ratio, active application usage, active window changes, context switching, productive application ratio, non-productive application ratio, focus duration, interaction frequency, and productivity-related labels. The system does not store typed text, passwords, messages, documents, screenshots, or private file contents. Only numerical and categorical behavioral metadata are collected.
+
+A key contribution of this project is the use of \textbf{context-aware application interpretation}. Before each session begins, the user selects a work context such as Software Development, Technical Research, Content Creation, Learning and Course Study, Data Analysis, or Administrative Work. This work context is used to interpret active applications more realistically. For example, ChatGPT, Chrome, or YouTube may be productive during research or learning, while the same applications may indicate distraction in another context. This design helps the model learn productivity behavior according to task context rather than judging applications only by their names.
+
+The complete project pipeline includes dataset collection, raw dataset construction, exploratory data analysis, preprocessing, categorical encoding, feature engineering, initial machine learning modeling, data leakage analysis, robust session-based evaluation, SMOTE-based class balancing, deep learning experiments, regression modeling, hyperparameter optimization, runtime analysis, feature reduction, saved model generation, and Streamlit-based GUI deployment. Five machine learning models and three deep learning models were evaluated for productivity classification, while regression models were used to estimate numerical productivity scores. Initial random split experiments produced high results, especially for SVM and Random Forest, but session-level leakage analysis showed that these scores could be overly optimistic. Therefore, a robust session-based evaluation strategy was applied. Under this more realistic evaluation setting, Tuned Logistic Regression achieved the best robust weighted F1-score and was selected as the final classification model. Linear Regression achieved the strongest regression performance for productivity score prediction. The final system demonstrates a complete end-to-end behavioral artificial intelligence pipeline from data collection to interactive deployment.
+
+\end{abstract}
+
+\begin{IEEEkeywords} Machine Learning, Behavioral Analytics, Productivity Prediction, Human-Computer Interaction, Data Collection, Session-Based Evaluation, SMOTE, Deep Learning, Regression, Streamlit.
+\end{IEEEkeywords}
+
+
+% =====================================================
+\section{Introduction}
+% =====================================================
+
+Digital productivity has become an increasingly important topic with the growth of remote work, online education, software development environments, digital learning platforms, browser-based workflows, and artificial intelligence-supported study tools. Modern computer users continuously interact with multiple applications, documents, websites, communication platforms, development tools, and learning resources during a single work session. These interactions generate rich behavioral signals such as keyboard activity, mouse movement, scrolling behavior, idle periods, active application usage, and context switching patterns. When these signals are analyzed properly, they can provide valuable information about the user's focus level, distraction tendency, and overall productivity.
+
+Traditional productivity tracking methods are often limited because they mainly depend on manual time tracking, self-reported feedback, screen-time summaries, or simple application usage duration. These approaches cannot fully explain the quality of a work session. For example, a user may keep a productive application such as Visual Studio Code, Jupyter Notebook, Microsoft Word, or Google Chrome open for a long time, but still lose focus because of frequent tab switching, idle behavior, or unrelated application usage. Similarly, some applications cannot be classified as always productive or always distracting. ChatGPT, YouTube, Chrome, or a browser can support productivity during coding, research, writing, or learning, but the same tools can become distracting in another context.
+
+This project proposes \textbf{FocusTrack AI}, a machine learning-based behavioral productivity analysis system. The main objective of the project is to classify digital work sessions into productivity categories and estimate a numerical productivity score using user-computer interaction data. The target productivity classes are \textit{Deep Focus}, \textit{Productive}, \textit{Distracted}, and \textit{Fake Productive}. In addition to classification, the system also performs regression to predict a productivity score between 0 and 100.
+
+A major contribution of this project is the design of a custom behavioral productivity dataset instead of relying only on an external public dataset. The dataset is based on session-level behavioral logging. Each work session is designed as a 30-minute period divided into 5-second intervals. During each interval, the system records privacy-preserving behavioral metadata such as typing count, typing speed, mouse distance, mouse speed, scroll count, scroll intensity, idle time, idle ratio, active application, application category, context switching behavior, focus duration, and interaction frequency.
+
+Another important contribution is the use of \textbf{context-aware application interpretation}. Before each session starts, the user selects the work context. This information allows the system to interpret applications more realistically. For example, ChatGPT and Google Chrome can be productive in a Technical Research session, while Visual Studio Code and Terminal can be productive in a Software Development session. This context-aware design prevents the model from incorrectly treating useful applications as distractions.
+
+The complete FocusTrack AI pipeline includes data collection, raw dataset construction, exploratory data analysis, preprocessing, encoding, feature engineering, initial machine learning modeling, data leakage analysis, robust session-based evaluation, class imbalance handling with SMOTE, deep learning experiments, regression modeling, hyperparameter optimization, runtime analysis, feature reduction, saved model generation, and Streamlit-based graphical user interface development. Initial random split experiments produced very high classification scores; however, further analysis showed that row-level random splitting could cause session-level data leakage. Therefore, the final evaluation was performed using a robust session-based split, where training and testing sessions were separated.
+
+The main contributions of this study are summarized as follows:
+
+\begin{itemize}
+    \item A custom behavioral productivity dataset structure was designed for computer-based work sessions.
+    \item A privacy-aware data collection protocol was created using 30-minute sessions and 5-second logging intervals.
+    \item Keyboard, mouse, scroll, idle, active application, and context-switching signals were included as behavioral indicators.
+    \item User-selected work context was used to interpret application behavior more accurately.
+    \item A 43-column raw behavioral dataset was prepared and transformed into a 51-feature modeling dataset after preprocessing and encoding.
+    \item Five machine learning models were trained and compared: Logistic Regression, SVM, Random Forest, KNN, and Decision Tree.
+    \item Three deep learning models were implemented: Basic ANN, Improved ANN, and 1D-CNN.
+    \item Regression models were developed to estimate numerical productivity scores.
+    \item A robust session-based evaluation strategy was applied to reduce data leakage and obtain more realistic results.
+    \item SMOTE was applied only to the training set to handle class imbalance without contaminating the test set.
+    \item Final models were saved and integrated into a Streamlit graphical user interface for demonstration.
+\end{itemize}
+
+Overall, FocusTrack AI demonstrates that behavioral productivity can be modeled through a complete artificial intelligence pipeline that begins with data collection and ends with interactive deployment. The project shows not only model training results, but also how raw behavioral signals can be collected, engineered, evaluated, and transformed into a usable productivity prediction system.
+
+% =====================================================
+\section{Related Work}
+% =====================================================
+
+Productivity analysis is related to human-computer interaction, learning analytics, context-aware computing, and machine learning. Earlier studies on context-aware systems emphasize that user activity should be interpreted according to the surrounding task context rather than through isolated events \cite{context}. Human-computer interaction research also shows that keyboard, mouse, application usage, and interaction patterns can provide useful signals for understanding digital behavior \cite{hci}.
+
+Machine learning methods such as Logistic Regression, Support Vector Machines, Random Forests, KNN, and Decision Trees are commonly used for classification problems because they provide different trade-offs between interpretability, robustness, and predictive power \cite{logreg,svm,rf,knn,cart}. Deep learning approaches such as artificial neural networks and convolutional neural networks can learn nonlinear representations, but they require careful evaluation and sufficient data \cite{ann,cnn}. Since random row-level splitting can create overly optimistic results when repeated measurements from the same session appear in both train and test sets, this project also considers data leakage and uses session-based evaluation \cite{leakage}.
+
+% =====================================================
+\section{Methodology and System Overview}
+% =====================================================
+
+FocusTrack AI is designed as an end-to-end behavioral artificial intelligence system. The project is not only a notebook-based model training experiment. It includes a complete workflow from behavioral data collection to deployment.
+
+The system is composed of four main layers:
+
+\begin{enumerate}
+    \item \textbf{Data Collection Layer:} collects user-computer interaction metadata during digital work sessions.
+    \item \textbf{Preprocessing and Feature Engineering Layer:} transforms raw logs into structured machine learning features.
+    \item \textbf{Modeling Layer:} trains classification, deep learning, and regression models.
+    \item \textbf{Deployment Layer:} saves final model artifacts and integrates them into a Streamlit GUI.
+\end{enumerate}
+
+\begin{figure}[!htbp]
+\centering
+\IfFileExists{figures/project_workflow.png}
+{\includegraphics[width=\columnwidth,height=0.95\textheight,keepaspectratio]{figures/project_workflow.png}}
+{\fbox{\parbox{0.9\columnwidth}{\centering Missing figure: figures/project_workflow.png}}}
+\caption{General workflow of the FocusTrack AI project.}
+\label{fig:workflow}
+\end{figure}
+
+The complete pipeline can be summarized as follows:
+
+\begin{center}
+\textbf{User Session} $\rightarrow$
+\textbf{Behavioral Logger} $\rightarrow$
+\textbf{Raw Dataset} $\rightarrow$
+\textbf{Feature Engineering} $\rightarrow$
+\textbf{Preprocessing} $\rightarrow$
+\textbf{Model Training} $\rightarrow$
+\textbf{Robust Evaluation} $\rightarrow$
+\textbf{Saved Models} $\rightarrow$
+\textbf{Streamlit GUI}
+\end{center}
+
+The final system predicts two outputs:
+
+\begin{itemize}
+    \item \textbf{Productivity Class:} Deep Focus, Productive, Distracted, or Fake Productive.
+    \item \textbf{Productivity Score:} a numerical productivity score between 0 and 100.
+\end{itemize}
+
+% =====================================================
+\section{Dataset Collection Methodology}
+% =====================================================
+
+\subsection{Motivation for Custom Data Collection}
+
+The dataset collection process is the most important part of this project. Instead of using only an external public dataset, FocusTrack AI defines a behavioral productivity dataset based on computer interaction patterns. This is important because productivity is not directly measurable from a single variable. It must be inferred from multiple behavioral signals such as typing behavior, mouse activity, scrolling, idle time, application usage, context switching, and user-provided work context.
+
+Simple productivity trackers usually measure how long a user stays in an application. However, application duration alone is not enough. A user may keep Visual Studio Code open while frequently switching to unrelated websites. Another user may use Chrome, ChatGPT, or YouTube productively for research or learning. Therefore, the dataset must consider both behavioral activity and work context.
+
+\subsection{Session-Based Data Collection Design}
+
+Each data collection session represents a 30-minute digital work period. The session is divided into 5-second intervals. Therefore, one complete session produces:
+
+\begin{equation}
+Records\ Per\ Session = \frac{30 \times 60}{5}=360
+\end{equation}
+
+Each row in the raw dataset corresponds to one 5-second interval. This design allows the project to analyze productivity as a temporal behavioral process rather than a single static value.
+
+\subsection{User Inputs Before Session}
+
+Before the logger starts, the user provides contextual information. These values are essential because behavioral interpretation depends on task type.
+
+\begin{table}[!htbp]
+\centering
+\caption{User Inputs Collected Before Each Session}
+\begin{tabular}{lll}
+\toprule
+Input & Example & Purpose\\
+\midrule
+User ID & U21 & Participant identification\\
+User Persona & Student & User profile information\\
+Work Context & Software Development & Task interpretation\\
+Cognitive Load & High & Mental effort estimation\\
+Task Goal & Build project GUI & Session objective\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The work context options include Software Development, Technical Research, Content Creation, Learning and Course Study, Data Analysis, and Administrative Work. This makes the dataset more realistic because the meaning of applications changes according to the user's task.
+
+\subsection{Real Behavioral Signals Recorded}
+
+The behavioral logger records interaction metadata from the computer system. The collected raw signals include:
+
+\begin{itemize}
+    \item keyboard event count,
+    \item typing speed,
+    \item mouse movement distance,
+    \item mouse speed,
+    \item scroll count,
+    \item scroll intensity,
+    \item idle time,
+    \item idle ratio,
+    \item active application name,
+    \item active window title,
+    \item window switching,
+    \item tab or title switching.
+\end{itemize}
+
+These values are collected without storing sensitive user content. The logger records only event counts, ratios, durations, and application metadata.
+
+\subsection{Privacy-Aware Data Collection}
+
+The system is designed to be privacy-aware. It does not store typed text, passwords, messages, documents, screenshots, browser content, or private file contents. This is important because productivity tracking can become sensitive if user content is stored. FocusTrack AI avoids this issue by collecting only behavioral metadata.
+
+\subsection{Context-Aware Application Interpretation}
+
+A major design decision is context-aware application categorization. The same application can be productive or distracting depending on the work context.
+
+\begin{table}[!htbp]
+\centering
+\caption{Examples of Context-Aware Application Interpretation}
+\footnotesize
+\begin{tabular}{p{0.28\columnwidth}p{0.36\columnwidth}p{0.26\columnwidth}}
+\toprule
+Work Context & Productive Apps & Possible Distractions\\
+\midrule
+Software Development & VS Code, Terminal, GitHub, ChatGPT & TikTok, Instagram\\
+Technical Research & Chrome, Scholar, ChatGPT, PDF Reader & Social media\\
+Learning and Study & PDF Reader, lecture videos, Notion & Entertainment videos\\
+Data Analysis & Jupyter, Excel, Python, Power BI & Unrelated browsing\\
+Content Creation & Word, Docs, Canva, PowerPoint & Messaging apps\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This design prevents the model from learning incorrect assumptions such as ``Chrome is always distraction'' or ``ChatGPT is always non-productive.'' Instead, the active application is interpreted according to the selected work context.
+
+\subsection{Ground Truth Labeling}
+
+At the end of a session, the user provides two supervised learning targets:
+
+\begin{itemize}
+    \item \textbf{Productivity Class:} Deep Focus, Productive, Distracted, or Fake Productive.
+    \item \textbf{Productivity Score:} a numerical value between 0 and 100.
+\end{itemize}
+
+The class label is used for classification models, while the productivity score is used for regression models.
+
+\subsection{Data Collection Protocol Summary}
+
+\begin{table}[!htbp]
+\centering
+\caption{Data Collection Protocol Summary}
+\footnotesize
+\begin{tabular}{p{0.38\columnwidth}p{0.52\columnwidth}}
+\toprule
+Item & Description\\
+\midrule
+Session duration & 30 minutes\\
+Logging interval & 5 seconds\\
+Rows per session & 360\\
+Data type & Behavioral metadata\\
+Classification target & Productivity class\\
+Regression target & Productivity score\\
+Privacy design & No typed content or screenshots\\
+Application logic & Context-aware interpretation\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================
+\section{Raw Dataset Structure}
+% =====================================================
+
+The raw behavioral dataset contains 43 columns. These columns represent session identifiers, temporal information, user context, raw interaction values, application behavior, derived behavioral ratios, baseline deviation values, and target variables.
+
+\begin{table}[!htbp]
+\centering
+\caption{Raw Behavioral Dataset Structure}
+\scriptsize
+\begin{tabular}{p{0.22\columnwidth}p{0.23\columnwidth}p{0.22\columnwidth}p{0.23\columnwidth}}
+\toprule
+\textbf{Column} & \textbf{Description} & \textbf{Column} & \textbf{Description}\\
+\midrule
+record\_\allowbreak id & Unique row id & active\_\allowbreak app & Foreground app\\
+session\_\allowbreak id & Session id & app\_\allowbreak category & Context app class\\
+user\_\allowbreak id & User id & productive\_\allowbreak app\_\allowbreak time & Productive app time\\
+user\_\allowbreak persona & User profile & distraction\_\allowbreak app\_\allowbreak time & Distraction app time\\
+timestamp & 5-second timestamp & productive\_\allowbreak app\_\allowbreak ratio & Productive app ratio\\
+date & Session date & nonproductive\_\allowbreak app\_\allowbreak ratio & Nonproductive ratio\\
+hour & Hour of day & tab\_\allowbreak switch\_\allowbreak count & Title/tab changes\\
+minute\_\allowbreak of\_\allowbreak day & Minute index & window\_\allowbreak switch\_\allowbreak count & App switches\\
+day\_\allowbreak of\_\allowbreak week & Day name & context\_\allowbreak switch\_\allowbreak rate & Switches/min\\
+interval\_\allowbreak seconds & Logging interval & focus\_\allowbreak duration & Focused duration\\
+session\_\allowbreak minute & Session minute & active\_\allowbreak window\_\allowbreak duration & Active non-idle time\\
+work\_\allowbreak context & Selected work type & interaction\_\allowbreak frequency & Interaction density\\
+cognitive\_\allowbreak load & Task difficulty & break\_\allowbreak count & Break indicator\\
+task\_\allowbreak goal & Task description & baseline\_\allowbreak typing\_\allowbreak speed & Baseline typing\\
+typing\_\allowbreak count & Keyboard events & typing\_\allowbreak deviation & Typing deviation\\
+typing\_\allowbreak speed & Keyboard events/sec & baseline\_\allowbreak switch\_\allowbreak rate & Baseline switching\\
+mouse\_\allowbreak distance & Mouse distance & switch\_\allowbreak deviation & Switch deviation\\
+mouse\_\allowbreak speed & Mouse distance/sec & focus\_\allowbreak ratio & Focus ratio\\
+scroll\_\allowbreak count & Scroll events & distraction\_\allowbreak ratio & Distraction ratio\\
+scroll\_\allowbreak intensity & Scroll events/sec & productivity\_\allowbreak class & Class target\\
+idle\_\allowbreak time & Inactive time & productivity\_\allowbreak score & Score target\\
+idle\_\allowbreak ratio & Idle/interval &  & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+After preprocessing and one-hot encoding, categorical variables are expanded into numerical columns. As a result, the 43-column raw dataset becomes a 51-feature modeling dataset.
+
+% =====================================================
+\section{Feature Engineering Pipeline}
+% =====================================================
+
+Feature engineering is a central stage of this project. Raw interaction counts alone cannot fully describe productivity. Therefore, the project derives higher-level behavioral indicators from raw signals.
+
+\subsection{Typing Speed}
+
+Typing speed measures keyboard activity intensity:
+
+\begin{equation}
+Typing\ Speed = \frac{Typing\ Count}{Interval\ Seconds}
+\end{equation}
+
+This value is not words per minute. It is keyboard event frequency per second.
+
+\subsection{Mouse Speed}
+
+Mouse speed measures cursor movement intensity:
+
+\begin{equation}
+Mouse\ Speed = \frac{Mouse\ Distance}{Interval\ Seconds}
+\end{equation}
+
+\subsection{Scroll Intensity}
+
+Scroll intensity measures how frequently the user scrolls during the interval:
+
+\begin{equation}
+Scroll\ Intensity = \frac{Scroll\ Count}{Interval\ Seconds}
+\end{equation}
+
+\subsection{Idle Ratio}
+
+Idle ratio measures inactivity:
+
+\begin{equation}
+Idle\ Ratio = \frac{Idle\ Time}{Interval\ Seconds}
+\end{equation}
+
+High idle ratio may indicate inactivity, pause, distraction, or lack of engagement.
+
+\subsection{Context Switch Rate}
+
+Context switching is computed from tab and window changes:
+
+\begin{equation}
+CSR = \frac{TSC + WSC}{Interval\ Seconds} \times 60
+\end{equation}
+
+This expresses switching behavior per minute.
+
+\subsection{Interaction Frequency}
+
+Interaction frequency combines keyboard, scroll, and switching events:
+
+\begin{equation}
+\begin{aligned}
+IF &= \frac{Typing\ Count + Scroll\ Count}{Interval\ Seconds} \\
+&+ \frac{TSC + WSC}{Interval\ Seconds}
+\end{aligned}
+\end{equation}
+
+\subsection{Productive App Ratio}
+
+Productive app ratio is based on whether the active application matches the selected work context:
+
+\begin{equation}
+Productive\ App\ Ratio =
+\frac{Productive\ App\ Time}{Interval\ Seconds}
+\end{equation}
+
+\subsection{Focus Ratio}
+
+Focus ratio estimates the focused portion of an interval:
+
+\begin{equation}
+Focus\ Ratio =
+\frac{Focus\ Duration}{Interval\ Seconds}
+\end{equation}
+
+\subsection{Baseline Deviation Features}
+
+Baseline features compare current behavior with early-session behavior:
+
+\begin{equation}
+TD = Typing\ Speed - Baseline\ Typing\ Speed
+\end{equation}
+
+\begin{equation}
+SD = Context\ Switch\ Rate - Baseline\ Switch\ Rate
+\end{equation}
+
+These features help detect whether a user's behavior becomes more focused or more distracted during the session.
+
+\begin{table}[!htbp]
+\centering
+\caption{Main Engineered Behavioral Features}
+\footnotesize
+\begin{tabular}{p{0.30\columnwidth}p{0.28\columnwidth}p{0.32\columnwidth}}
+\toprule
+Feature & Basis & Interpretation\\
+\midrule
+Typing Speed & Keyboard/time & Work activity intensity\\
+Mouse Speed & Distance/time & Navigation behavior\\
+Scroll Intensity & Scroll/time & Reading or browsing\\
+Idle Ratio & Idle/interval & Inactivity level\\
+Context Switch Rate & Switches/min & Distraction or multitasking\\
+Interaction Frequency & Events/time & Overall activity density\\
+Focus Ratio & Focus/interval & Focused work proportion\\
+Productive App Ratio & Productive app/interval & Context-aligned usage\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================
+\section{Preprocessing}
+% =====================================================
+
+The preprocessing stage converts the raw behavioral dataset into a format suitable for machine learning and deep learning models. This stage includes missing value checking, duplicate control, categorical encoding, target separation, scaling, and session metadata organization.
+
+\subsection{Missing Value and Duplicate Control}
+
+The dataset was first checked for missing values and duplicate records. Missing values can distort model training, while duplicate rows may inflate model performance. Therefore, data completeness and uniqueness were verified before modeling. The missing value heatmap is placed here because it directly supports this preprocessing step.
+
+\begin{figure}[!htbp]
+\centering
+\IfFileExists{figures/missing_value_heatmap.png}
+{\includegraphics[width=\columnwidth,height=0.44\textheight,keepaspectratio]{figures/missing_value_heatmap.png}}
+{\fbox{\parbox{0.85\columnwidth}{\centering Missing figure}}}
+\caption{Missing value heatmap used during preprocessing.}
+\label{fig:missing_values_preprocessing}
+\end{figure}
+
+\subsection{Categorical Encoding}
+
+Machine learning models require numerical input. Therefore, categorical variables were encoded before training. The productivity class target was label encoded, while categorical input variables such as work context, cognitive load, user persona, and app category were transformed using one-hot encoding.
+
+\begin{table}[!htbp]
+\centering
+\caption{Encoding Strategy}
+\footnotesize
+\begin{tabular}{p{0.31\columnwidth}p{0.28\columnwidth}p{0.31\columnwidth}}
+\toprule
+Variable & Encoding & Purpose\\
+\midrule
+Productivity class & Label & Classification target\\
+Work context & One-hot & Task context\\
+App category & One-hot & App behavior\\
+Cognitive load & One-hot & Task difficulty\\
+User persona & One-hot & User profile\\
+Numerical features & StandardScaler & Normalization\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Feature Scaling}
+
+StandardScaler was applied to numerical variables:
+
+\begin{equation}
+z = \frac{x-\mu}{\sigma}
+\end{equation}
+
+where \(x\) is the original value, \(\mu\) is the mean, and \(\sigma\) is the standard deviation. Scaling was necessary because Logistic Regression, SVM, KNN, and neural networks are sensitive to feature magnitude.
+
+% =====================================================
+\section{Exploratory Data Analysis}
+% =====================================================
+
+Exploratory Data Analysis was performed to understand feature distributions, class balance, behavioral patterns, and relationships between variables. The correlation matrix is placed at the start of this section because it summarizes relationships among the engineered features.
+
+\begin{figure}[!htbp]
+\centering
+\IfFileExists{figures/correlation_matrix.png}
+{\includegraphics[width=\columnwidth,height=0.45\textheight,keepaspectratio]{figures/correlation_matrix.png}}
+{\fbox{\parbox{0.78\columnwidth}{\centering Missing figure}}}
+\caption{Correlation matrix of behavioral productivity features.}
+\label{fig:correlation_matrix}
+\end{figure}
+
+\subsection{Feature Distribution Analysis}
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}{0.95\linewidth}
+\centering
+\IfFileExists{figures/distribution/output.png}
+{\includegraphics[width=\linewidth,height=0.16\textheight,keepaspectratio]{figures/distribution/output.png}}
+{\fbox{\parbox{0.9\linewidth}{\centering Missing figure}}}
+\caption{Distribution part 1}
+\end{subfigure}
+\begin{subfigure}{0.95\linewidth}
+\centering
+\IfFileExists{figures/distribution/output2.png}
+{\includegraphics[width=\linewidth,height=0.16\textheight,keepaspectratio]{figures/distribution/output2.png}}
+{\fbox{\parbox{0.9\linewidth}{\centering Missing figure}}}
+\caption{Distribution part 2}
+\end{subfigure}
+
+\begin{subfigure}{0.95\linewidth}
+\centering
+\IfFileExists{figures/distribution/output3.png}
+{\includegraphics[width=\linewidth,height=0.16\textheight,keepaspectratio]{figures/distribution/output3.png}}
+{\fbox{\parbox{0.9\linewidth}{\centering Missing figure}}}
+\caption{Distribution part 3}
+\end{subfigure}
+\begin{subfigure}{0.95\linewidth}
+\centering
+\IfFileExists{figures/distribution/output4.png}
+{\includegraphics[width=\linewidth,height=0.16\textheight,keepaspectratio]{figures/distribution/output4.png}}
+{\fbox{\parbox{0.9\linewidth}{\centering Missing figure}}}
+\caption{Distribution part 4}
+\end{subfigure}
+\caption{Behavioral feature distribution analysis.}
+\label{fig:distribution_group}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\IfFileExists{figures/distribution/output5.png}
+{\includegraphics[width=\columnwidth,height=0.28\textheight,keepaspectratio]{figures/distribution/output5.png}}
+{\fbox{\parbox{0.9\columnwidth}{\centering Missing figure}}}
+\caption{Additional behavioral feature distribution analysis.}
+\label{fig:distribution_extra}
+\end{figure}
+
+\subsection{Behavioral Pattern Visualizations}
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}{0.48\linewidth}
+\centering
+\IfFileExists{figures/cognitive_load.png}
+{\includegraphics[width=\linewidth,height=0.44\textheight,keepaspectratio]{figures/cognitive_load.png}}
+{\fbox{\parbox{0.9\linewidth}{\centering Missing figure}}}
+\caption{Cognitive load}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.48\linewidth}
+\centering
+\IfFileExists{figures/context_switch_rate_boxplot.png}
+{\includegraphics[width=\linewidth,height=0.44\textheight,keepaspectratio]{figures/context_switch_rate_boxplot.png}}
+{\fbox{\parbox{0.9\linewidth}{\centering Missing figure}}}
+\caption{Context switch rate}
+\end{subfigure}
+
+\vspace{0.04cm}
+
+\begin{subfigure}{0.48\linewidth}
+\centering
+\IfFileExists{figures/focus_ratio_boxplot.png}
+{\includegraphics[width=\linewidth,height=0.44\textheight,keepaspectratio]{figures/focus_ratio_boxplot.png}}
+{\fbox{\parbox{0.9\linewidth}{\centering Missing figure}}}
+\caption{Focus ratio}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.48\linewidth}
+\centering
+\IfFileExists{figures/productive_app_ratio_boxplot.png}
+{\includegraphics[width=\linewidth,height=0.44\textheight,keepaspectratio]{figures/productive_app_ratio_boxplot.png}}
+{\fbox{\parbox{0.9\linewidth}{\centering Missing figure}}}
+\caption{Productive app ratio}
+\end{subfigure}
+\caption{Behavioral pattern visualizations.}
+\label{fig:behavioral_patterns}
+\end{figure}
+
+% =====================================================
+\section{Experimental Setup}
+% =====================================================
+
+The experimental design follows a complete supervised learning workflow. The encoded dataset was divided into input features and target variables for classification and regression. Classification models predicted the productivity class, while regression models predicted the numerical productivity score. Numerical features were scaled using StandardScaler, categorical variables were encoded, and all model comparisons were evaluated using consistent metrics.
+
+For classification, the main metrics were accuracy, precision, recall, and weighted F1-score. The weighted F1-score was emphasized because the productivity classes were not perfectly balanced. For regression, the main metrics were RMSE, MAE, and \(R^2\) score. Initial random-split experiments were used for baseline comparison, but final model selection was based on robust session-based evaluation to reduce leakage risk.
+
+% =====================================================
+\section{Machine Learning Models}
+% =====================================================
+
+Five classical machine learning models were evaluated: Logistic Regression, Support Vector Machine, Random Forest, K-Nearest Neighbors, and Decision Tree.
+
+\subsection{Model Descriptions}
+
+\textbf{Logistic Regression} was used as an interpretable baseline model. It estimates the probability of class membership using linear decision boundaries and was selected as the final classification model because it achieved the strongest robust F1-score while remaining lightweight and interpretable.
+
+\textbf{Support Vector Machine} was used because it performs well in high-dimensional feature spaces and can separate classes using margin maximization.
+
+\textbf{Random Forest} was used as an ensemble model to capture non-linear behavioral relationships.
+
+\textbf{K-Nearest Neighbors} was used as a distance-based classifier to test local similarity patterns.
+
+\textbf{Decision Tree} was used as an interpretable non-linear baseline.
+
+\begin{table}[!htbp]
+\centering
+\caption{Machine Learning Models Used in the Project}
+\footnotesize
+\begin{tabular}{p{0.29\columnwidth}p{0.27\columnwidth}p{0.34\columnwidth}}
+\toprule
+Model & Learning Type & Purpose\\
+\midrule
+Logistic Regression & Linear classifier & Final robust model\\
+SVM & Margin-based & High-dim. separation\\
+Random Forest & Ensemble & Non-linear modeling\\
+KNN & Distance-based & Local pattern detection\\
+Decision Tree & Tree-based & Interpretable baseline\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Initial Classification Results}
+
+\begin{table}[!htbp]
+\centering
+\caption{Initial Classification Results with Standard Random Split}
+\begin{tabular}{lcccc}
+\toprule
+Model & Accuracy & Precision & Recall & F1\\
+\midrule
+SVM & 0.982 & 0.982 & 0.982 & 0.982\\
+Random Forest & 0.971 & 0.971 & 0.971 & 0.971\\
+KNN & 0.949 & 0.950 & 0.949 & 0.949\\
+Decision Tree & 0.936 & 0.936 & 0.936 & 0.936\\
+Logistic Regression & 0.842 & 0.847 & 0.842 & 0.841\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The initial results were very high. However, these results were not considered final because random row-level splitting may place records from the same session in both training and testing sets.
+
+% =====================================================
+\section{Deep Learning Models}
+% =====================================================
+
+Three deep learning models were evaluated to test whether neural networks could learn more complex behavioral productivity patterns.
+
+\subsection{Basic ANN}
+
+The Basic Artificial Neural Network was implemented as the first neural baseline. It used dense layers to learn non-linear relationships between engineered behavioral features and productivity classes.
+
+\subsection{Improved ANN}
+
+The Improved ANN used a more refined architecture and training configuration. This model was designed to improve generalization and reduce overfitting.
+
+\subsection{1D-CNN}
+
+The 1D-Convolutional Neural Network was tested to capture local relationships between feature dimensions. Although CNNs are often used for sequential or spatial data, they can also be tested on structured features by treating the feature vector as a one-dimensional input.
+
+\begin{equation}
+a_j=\sigma\left(\sum_{i=1}^{n}w_{ij}x_i+b_j\right)
+\end{equation}
+
+where \(x_i\) is the input feature, \(w_{ij}\) is the connection weight, \(b_j\) is the bias term, and \(\sigma\) is the activation function.
+
+\begin{table}[!htbp]
+\centering
+\vspace{0.08cm}
+\caption{Robust Deep Learning Model Results}
+\begin{tabular}{lcccc}
+\toprule
+Model & Accuracy & Precision & Recall & F1\\
+\midrule
+Robust Basic ANN & 0.661 & 0.694 & 0.661 & 0.666\\
+Robust Improved ANN & 0.644 & 0.674 & 0.644 & 0.650\\
+Robust 1D-CNN & 0.626 & 0.658 & 0.626 & 0.630\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}{0.95\linewidth}
+\centering
+\IfFileExists{figures/improved_ann_training_history.png}
+{\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{figures/improved_ann_training_history.png}}
+{\fbox{\parbox{0.9\linewidth}{\centering Missing figure}}}
+\caption{Training history}
+\end{subfigure}
+
+\begin{subfigure}{0.95\linewidth}
+\centering
+\IfFileExists{figures/robust_basic_ann_confusion_matrix.png}
+{\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{figures/robust_basic_ann_confusion_matrix.png}}
+{\fbox{\parbox{0.9\linewidth}{\centering Missing figure}}}
+\caption{Basic ANN confusion matrix}
+\end{subfigure}
+
+\begin{subfigure}{0.95\linewidth}
+\centering
+\IfFileExists{figures/robust_improved_ann_confusion_matrix.png}
+{\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{figures/robust_improved_ann_confusion_matrix.png}}
+{\fbox{\parbox{0.9\linewidth}{\centering Missing figure}}}
+\caption{Improved ANN confusion matrix}
+\end{subfigure}
+
+\begin{subfigure}{0.95\linewidth}
+\centering
+\IfFileExists{figures/robust_1d-cnn_confusion_matrix.png}
+{\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{figures/robust_1d-cnn_confusion_matrix.png}}
+{\fbox{\parbox{0.9\linewidth}{\centering Missing figure}}}
+\caption{1D-CNN confusion matrix}
+\end{subfigure}
+\caption{Deep learning training and evaluation outputs.}
+\label{fig:dl_outputs}
+\end{figure}
+
+% =====================================================
+\section{Robust Evaluation}
+% =====================================================
+
+\subsection{Data Leakage Problem}
+
+A key methodological improvement in this project was the identification of possible data leakage caused by random row-level splitting. Since each 30-minute session contains 360 records, random splitting may place records from the same session into both training and testing sets. This can make the model appear stronger than it really is.
+
+\subsection{Session-Based Robust Split}
+
+To solve this issue, the project used a robust session-based split. In this strategy:
+
+\begin{itemize}
+    \item complete sessions were separated before splitting,
+    \item train and test sessions were kept independent,
+    \item session overlap was checked,
+    \item SMOTE was applied only on the training set,
+    \item final results were reported on unseen sessions.
+\end{itemize}
+
+This evaluation strategy is more realistic because a real system must predict new sessions, not rows from already-seen sessions.
+
+\subsection{SMOTE-Based Balancing}
+
+SMOTE was applied to reduce class imbalance:
+
+\begin{equation}
+x_{new}=x_i+\lambda(x_{zi}-x_i)
+\end{equation}
+
+where \(x_i\) is a minority sample, \(x_{zi}\) is a nearest neighbor, and \(\lambda\in[0,1]\).
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}{0.95\linewidth}
+\centering
+\IfFileExists{figures/beforesmote.png}
+{\includegraphics[width=\linewidth,height=0.35\textheight,keepaspectratio]{figures/beforesmote.png}}
+{\fbox{\parbox{0.9\linewidth}{\centering Missing figure}}}
+\caption{Before SMOTE}
+\end{subfigure}
+\begin{subfigure}{0.95\linewidth}
+\centering
+\IfFileExists{figures/aftersmote.png}
+{\includegraphics[width=\linewidth,height=0.35\textheight,keepaspectratio]{figures/aftersmote.png}}
+{\fbox{\parbox{0.9\linewidth}{\centering Missing figure}}}
+\caption{After SMOTE}
+\end{subfigure}
+\caption{Class distribution before and after SMOTE.}
+\label{fig:smote}
+\end{figure}
+
+\subsection{Robust Classification Results}
+
+\begin{table}[!htbp]
+\centering
+\caption{Robust Machine Learning Classification Results}
+\begin{tabular}{lcccc}
+\toprule
+Model & Accuracy & Precision & Recall & F1\\
+\midrule
+Logistic Regression & 0.664 & 0.685 & 0.664 & 0.670\\
+Tuned SVM & 0.575 & 0.576 & 0.575 & 0.557\\
+Random Forest & 0.541 & 0.534 & 0.541 & 0.502\\
+KNN & 0.452 & 0.437 & 0.452 & 0.433\\
+Decision Tree & 0.347 & 0.314 & 0.347 & 0.315\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Model Comparison Figures}
+
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}{0.95\linewidth}
+\centering
+\IfFileExists{figures/final_accuracy_comparison.png}
+{\includegraphics[width=\linewidth,height=0.44\textheight,keepaspectratio]{figures/final_accuracy_comparison.png}}
+{\fbox{\parbox{0.9\linewidth}{\centering Missing figure}}}
+\caption{Accuracy comparison}
+\end{subfigure}
+
+\begin{subfigure}{0.95\linewidth}
+\centering
+\IfFileExists{figures/final_f1_comparison.png}
+{\includegraphics[width=\linewidth,height=0.44\textheight,keepaspectratio]{figures/final_f1_comparison.png}}
+{\fbox{\parbox{0.9\linewidth}{\centering Missing figure}}}
+\caption{F1 comparison}
+\end{subfigure}
+\caption{Final robust model comparison.}
+\label{fig:robust_comparison}
+\end{figure}
+
+\subsection{Robust Confusion Matrix Analysis}
+
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}{0.48\linewidth}
+\centering
+\IfFileExists{figures/logistic_regression_confusion_matrix.png}
+{\includegraphics[width=\linewidth,height=0.44\textheight,keepaspectratio]{figures/logistic_regression_confusion_matrix.png}}
+{\fbox{\parbox{0.9\linewidth}{\centering Missing figure}}}
+\caption{Logistic Regression}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.48\linewidth}
+\centering
+\IfFileExists{figures/svm_confusion_matrix.png}
+{\includegraphics[width=\linewidth,height=0.44\textheight,keepaspectratio]{figures/svm_confusion_matrix.png}}
+{\fbox{\parbox{0.9\linewidth}{\centering Missing figure}}}
+\caption{SVM}
+\end{subfigure}
+
+\begin{subfigure}{0.48\linewidth}
+\centering
+\IfFileExists{figures/random_forest_confusion_matrix.png}
+{\includegraphics[width=\linewidth,height=0.44\textheight,keepaspectratio]{figures/random_forest_confusion_matrix.png}}
+{\fbox{\parbox{0.9\linewidth}{\centering Missing figure}}}
+\caption{Random Forest}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.48\linewidth}
+\centering
+\IfFileExists{figures/knn_confusion_matrix.png}
+{\includegraphics[width=\linewidth,height=0.44\textheight,keepaspectratio]{figures/knn_confusion_matrix.png}}
+{\fbox{\parbox{0.9\linewidth}{\centering Missing figure}}}
+\caption{KNN}
+\end{subfigure}
+
+\begin{subfigure}{0.48\linewidth}
+\centering
+\IfFileExists{figures/decision_tree_confusion_matrix.png}
+{\includegraphics[width=\linewidth,height=0.44\textheight,keepaspectratio]{figures/decision_tree_confusion_matrix.png}}
+{\fbox{\parbox{0.9\linewidth}{\centering Missing figure}}}
+\caption{Decision Tree}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.48\linewidth}
+\centering
+\IfFileExists{figures/final_logistic_regression_confusion_matrix.png}
+{\includegraphics[width=\linewidth,height=0.44\textheight,keepaspectratio]{figures/final_logistic_regression_confusion_matrix.png}}
+{\fbox{\parbox{0.9\linewidth}{\centering Missing figure}}}
+\caption{Final LR}
+\end{subfigure}
+
+\caption{Robust confusion matrices after session-based evaluation.}
+\label{fig:all_conf_matrices}
+\end{figure}
+
+\subsection{ROC Analysis}
+
+\begin{equation}
+AUC=\int_0^1TPR(FPR^{-1}(x))dx
+\end{equation}
+
+\midfig{figures/final_logistic_regression_roc_curve.png}{ROC curve of the final Tuned Logistic Regression model.}{fig:roc}
+
+% =====================================================
+\section{Regression Modeling}
+% =====================================================
+
+Regression modeling was used to estimate the numerical productivity score. This makes the system more informative because it provides both a productivity class and a numerical score.
+
+\begin{equation}
+MAE=\frac{1}{n}\sum_{i=1}^{n}|y_i-\hat{y_i}|
+\end{equation}
+
+\begin{equation}
+MSE=\frac{1}{n}\sum_{i=1}^{n}(y_i-\hat{y_i})^2
+\end{equation}
+
+\begin{equation}
+RMSE=\sqrt{MSE}
+\end{equation}
+
+\begin{table}[!htbp]
+\centering
+\caption{Robust Regression Results}
+\begin{tabular}{lcccc}
+\toprule
+Model & MAE & MSE & RMSE & R2\\
+\midrule
+Linear Regression & 8.255 & 108.856 & 10.433 & 0.698\\
+Gradient Boosting & 8.400 & 110.309 & 10.503 & 0.694\\
+Random Forest & 10.981 & 179.136 & 13.384 & 0.503\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}{0.95\linewidth}
+\centering
+\IfFileExists{figures/regression_model_comparison.png}
+{\includegraphics[width=\linewidth,height=0.55\textheight,keepaspectratio]{figures/regression_model_comparison.png}}
+{\fbox{\parbox{0.9\linewidth}{\centering Missing figure}}}
+\caption{Regression comparison}
+\end{subfigure}
+
+\begin{subfigure}{0.95\linewidth}
+\centering
+\IfFileExists{figures/robust_regression_r2_comparison.png}
+{\includegraphics[width=\linewidth,height=0.55\textheight,keepaspectratio]{figures/robust_regression_r2_comparison.png}}
+{\fbox{\parbox{0.9\linewidth}{\centering Missing figure}}}
+\caption{R2 comparison}
+\end{subfigure}
+
+\begin{subfigure}{0.95\linewidth}
+\centering
+\IfFileExists{figures/robust_regression_rmse_comparison.png}
+{\includegraphics[width=\linewidth,height=0.55\textheight,keepaspectratio]{figures/robust_regression_rmse_comparison.png}}
+{\fbox{\parbox{0.9\linewidth}{\centering Missing figure}}}
+\caption{RMSE comparison}
+\end{subfigure}
+\caption{Regression model evaluation.}
+\label{fig:regression_eval}
+\end{figure}
+
+% =====================================================
+\section{GUI and Deployment}
+% =====================================================
+
+After final model selection, the trained classification model, regression model, scaler, and feature list were saved as model artifacts. These artifacts were loaded inside a Streamlit-based graphical user interface.
+
+The GUI allows users to enter behavioral values and receive:
+
+\begin{itemize}
+    \item predicted productivity class,
+    \item predicted productivity score,
+    \item classification probabilities.
+\end{itemize}
+
+\widefig{figures/GUI_demo.png}{FocusTrack AI Streamlit GUI demonstration.}{fig:gui}
+
+The GUI demonstrates that the trained machine learning pipeline can operate outside the notebook environment. In a future real-world version, these values can be collected automatically from the background logger instead of being entered manually.
+
+% =====================================================
+\section{Results and Discussion}
+% =====================================================
+
+\subsection{Final Model Selection}
+
+\begin{table}[!htbp]
+\centering
+\caption{Final Selected Models}
+\begin{tabular}{lll}
+\toprule
+Task & Selected Model & Main Metric\\
+\midrule
+Classification & Tuned Logistic Regression & F1 = 0.670\\
+Deep Learning & Robust Basic ANN & F1 = 0.666\\
+Regression & Linear Regression & \(R^2 = 0.698\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Tuned Logistic Regression was selected as the final classification model because it achieved the strongest robust weighted F1-score while remaining lightweight, interpretable, and fast enough for deployment.
+
+\subsection{Runtime and Feature Reduction}
+
+\begin{table}[!htbp]
+\centering
+\caption{Runtime and Feature Reduction Summary}
+\begin{tabular}{lll}
+\toprule
+Experiment & Result & Interpretation\\
+\midrule
+Training time & 4.22 sec & Suitable for retraining\\
+Single prediction time & 0.0013 sec & Suitable for real-time GUI\\
+Original feature count & 51 & Best F1-score\\
+Reduced feature count & 20 & Slightly lower F1-score\\
+Reduced model F1 & 0.659 & Acceptable but not final\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The full 51-feature set was kept because it achieved the strongest final result.
+
+\subsection{Discussion of Findings}
+
+The results show that behavioral productivity prediction can be modeled using machine learning. However, the project also demonstrates that evaluation strategy is critical. Initial random split results were high, but they were not fully reliable due to session-level leakage risk. After robust session-based evaluation, model performance decreased but became more realistic.
+
+The most valuable contribution of this project is not only the final model but also the complete behavioral data pipeline. The system defines how productivity-related behavioral signals can be collected, structured, engineered, modeled, evaluated, and deployed.
+
+% =====================================================
+\section{Limitations and Future Work}
+% =====================================================
+
+This project has several limitations. First, productivity labels partly depend on user self-assessment. Second, the dataset can be improved by collecting more sessions from different users. Third, active application categorization may require more advanced semantic mapping for different work styles.
+
+Future work may include larger real-world behavioral dataset collection, automatic productivity labeling support, explainable AI methods, personalized user baselines, browser extension support, cross-platform desktop application development, and time-series modeling with LSTM or Temporal CNN.
+
+% =====================================================
+\section{Conclusion}
+% =====================================================
+
+This study presented FocusTrack AI, a machine learning-based behavioral productivity classification and score prediction system. The project created a custom behavioral dataset pipeline based on session-level logging. The system records keyboard activity, mouse movement, scrolling, idle time, active applications, switching behavior, work context, and productivity labels.
+
+Five machine learning models, three deep learning models, and multiple regression models were evaluated. Initial random split results were high, but session-based leakage risk was identified. Therefore, robust session-based evaluation was applied. Tuned Logistic Regression achieved the best robust weighted F1-score and was selected as the final classification model. Linear Regression achieved the strongest regression performance for productivity score prediction.
+
+The final system was deployed with a Streamlit interface, demonstrating a complete pipeline from data collection to model deployment. Overall, FocusTrack AI shows that behavioral productivity can be analyzed through machine learning using a structured, privacy-aware, and context-based behavioral data pipeline.
+
+% =====================================================
+% REFERENCES
+% =====================================================
+\begin{thebibliography}{99}
+
+\bibitem{sklearn}
+F. Pedregosa et al., ``Scikit-learn: Machine Learning in Python,'' Journal of Machine Learning Research, vol. 12, pp. 2825--2830, 2011.
+
+\bibitem{rf}
+L. Breiman, ``Random Forests,'' Machine Learning, vol. 45, no. 1, pp. 5--32, 2001.
+
+\bibitem{svm}
+C. Cortes and V. Vapnik, ``Support-vector networks,'' Machine Learning, vol. 20, pp. 273--297, 1995.
+
+\bibitem{smote}
+N. V. Chawla, K. W. Bowyer, L. O. Hall, and W. P. Kegelmeyer, ``SMOTE: Synthetic Minority Over-sampling Technique,'' Journal of Artificial Intelligence Research, vol. 16, pp. 321--357, 2002.
+
+\bibitem{logreg}
+D. R. Cox, ``The regression analysis of binary sequences,'' Journal of the Royal Statistical Society: Series B, vol. 20, no. 2, pp. 215--242, 1958.
+
+\bibitem{knn}
+T. Cover and P. Hart, ``Nearest neighbor pattern classification,'' IEEE Transactions on Information Theory, vol. 13, no. 1, pp. 21--27, 1967.
+
+\bibitem{cart}
+L. Breiman, J. Friedman, R. Olshen, and C. Stone, Classification and Regression Trees. Belmont, CA, USA: Wadsworth, 1984.
+
+\bibitem{gb}
+J. H. Friedman, ``Greedy function approximation: A gradient boosting machine,'' Annals of Statistics, vol. 29, no. 5, pp. 1189--1232, 2001.
+
+\bibitem{ann}
+D. E. Rumelhart, G. E. Hinton, and R. J. Williams, ``Learning representations by back-propagating errors,'' Nature, vol. 323, pp. 533--536, 1986.
+
+\bibitem{cnn}
+Y. LeCun, L. Bottou, Y. Bengio, and P. Haffner, ``Gradient-based learning applied to document recognition,'' Proceedings of the IEEE, vol. 86, no. 11, pp. 2278--2324, 1998.
+
+\bibitem{leakage}
+S. Kaufman, S. Rosset, C. Perlich, and O. Stitelman, ``Leakage in data mining: Formulation, detection, and avoidance,'' ACM Transactions on Knowledge Discovery from Data, vol. 6, no. 4, pp. 1--21, 2012.
+
+\bibitem{imbalanced}
+H. He and E. A. Garcia, ``Learning from imbalanced data,'' IEEE Transactions on Knowledge and Data Engineering, vol. 21, no. 9, pp. 1263--1284, 2009.
+
+\bibitem{context}
+A. K. Dey, ``Understanding and using context,'' Personal and Ubiquitous Computing, vol. 5, no. 1, pp. 4--7, 2001.
+
+\bibitem{hci}
+J. M. Carroll, Human-Computer Interaction in the New Millennium. Boston, MA, USA: Addison-Wesley, 2002.
+
+\bibitem{learninganalytics}
+G. Siemens and P. Long, ``Penetrating the fog: Analytics in learning and education,'' EDUCAUSE Review, vol. 46, no. 5, pp. 30--40, 2011.
+
+\bibitem{hyperparam}
+J. Bergstra and Y. Bengio, ``Random search for hyper-parameter optimization,'' Journal of Machine Learning Research, vol. 13, pp. 281--305, 2012.
+
+\bibitem{mlbook}
+S. Shalev-Shwartz and S. Ben-David, Understanding Machine Learning: From Theory to Algorithms. Cambridge, UK: Cambridge University Press, 2014.
+
+\bibitem{tensorflow}
+M. Abadi et al., ``TensorFlow: Large-scale machine learning on heterogeneous systems,'' 2015.
+
+\bibitem{streamlit}
+Streamlit, ``Streamlit Documentation,'' Available: \url{https://streamlit.io}
+
+\bibitem{productivity}
+M. Chui et al., ``The social economy: Unlocking value and productivity through social technologies,'' McKinsey Global Institute, 2012.
+
+\end{thebibliography}
+
+\end{document}

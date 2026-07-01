@@ -1,0 +1,16 @@
+Property,Value
+Dataset Name,AI-Based Behavioral Productivity Dataset
+Dataset Type,Custom Behavioral Dataset
+Number of Records,43200
+Number of Raw Columns,43
+Number of Processed Columns,59
+Number of Users,15
+Number of Sessions,120
+Sessions per User,8
+Session Duration,30 minutes
+Logging Interval,5 seconds
+Records per Session,360
+Collection Start Date,2026-05-18
+Collection End Date,2026-05-25
+Classification Target,productivity_class
+Regression Target,productivity_score

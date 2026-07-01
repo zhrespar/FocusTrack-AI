@@ -1,0 +1,400 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{comment}
+\usepackage{tabularray}
+\usepackage{dblfloatfix}
+\flushbottom
+\setlength{\textfloatsep}{4pt plus 1pt minus 1pt}
+\setlength{\dbltextfloatsep}{4pt plus 1pt minus 1pt}
+\setlength{\floatsep}{4pt plus 1pt minus 1pt}
+\setlength{\dblfloatsep}{4pt plus 1pt minus 1pt}
+\setlength{\intextsep}{4pt plus 1pt minus 1pt}
+\setlength{\abovecaptionskip}{2pt}
+\setlength{\belowcaptionskip}{0pt}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{An Ensemble-Based Deep Learning Framework for Automated Diabetic Retinopathy Grading from Retinal Fundus Images}
+
+\author{
+\begin{tabular}{cc}
+Zahra Esparghami & Mohammadparsa Malek \\
+\textit{Computer Engineering Department} & \textit{Computer Engineering Department} \\
+\textit{Biruni University} & \textit{Biruni University} \\
+Istanbul, Turkey & Istanbul, Turkey \\
+0009-0005-8194-4779 & 0009-0001-2122-9571 \\
+\\
+Ozan Duru & Sena Serefoglu \\
+\textit{Computer Engineering Department} & \textit{Software Development Department} \\
+\textit{Biruni University} & \textit{Biruni University} \\
+Istanbul, Turkey & Istanbul, Turkey \\
+0009-0002-3498-5226 & 0009-0002-6970-907X \\
+\end{tabular}
+}
+
+\maketitle
+
+\begin{abstract}
+Diabetic retinopathy (DR) is a progressive retinal disease associated with diabetes mellitus and remains one of the major preventable causes of vision loss worldwide. Accurate grading at an early stage is important for timely referral and treatment, yet routine assessment still depends largely on specialists reviewing retinal fundus images. This process can be slow and may vary from one reader to another. In this work, we develop a deep learning pipeline for classifying fundus images into multiple DR severity levels. The pipeline combines image preprocessing, retinal-image-specific augmentation, class imbalance handling, and an ordinal-aware ensemble strategy. We trained and refined several convolutional and transformer-based models, and in the final stage combined ConvNeXt-Small, EfficientNetV2-S, EfficientNet-B3, and Swin-Tiny through weighted softmax fusion, expected value estimation, and ordinal thresholding. On the held-out EyePACS validation subset, the ensemble reached an accuracy of 0.90 and a Quadratic Weighted Kappa (QWK) score of 0.93. These findings suggest that combining complementary architectures with suitable preprocessing and training choices can improve the reliability of automated DR grading.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Diabetic Retinopathy, Deep Learning, Ensemble Learning, Medical Image Analysis, Fundus Imaging, Transformer Models, CNN, Clinical Decision Support Systems
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Diabetic retinopathy (DR) is caused by diabetes-related microvascular damage in the retina and may lead to permanent vision loss when it is not detected early \cite{b1}. As diabetes becomes more common, the population requiring regular retinal screening also grows. In clinical practice, DR is usually diagnosed by trained specialists who inspect fundus photographs. Although this remains the standard approach, it is labor-intensive, depends on expert availability, and can be affected by differences between graders.
+
+Early detection and accurate staging are therefore central to preventing avoidable blindness. A further difficulty is that early DR may not produce clear symptoms, so patients can remain undiagnosed until the disease has advanced. Automated screening tools based on retinal images can help by increasing screening capacity, reducing workload, and making grading more consistent. However, reliable automated grading is still challenging for several reasons.
+
+\begin{itemize}
+    \setlength\itemsep{0pt}
+    \item \textbf{Class imbalance:} Medical datasets generally contain an unequal distribution of classes. In DR datasets, healthy or early-stage retinal images usually outnumber severe DR cases. This imbalance may bias models toward the majority class and reduce sensitivity for advanced stages.
+    \item \textbf{Sequential disease progression and vague stage boundaries:} DR progresses through ordered severity stages, but the visual differences between neighboring grades can be subtle. For this reason, ordinal-aware methods are more appropriate than treating the task as a purely unordered multiclass problem.
+    \item \textbf{Image variation and subtle microvascular structures:} Fundus images may vary in illumination, resolution, contrast, and noise. In addition, clinically important structures such as microaneurysms, hemorrhages, and exudates may be small and difficult to detect.
+    \item \textbf{Limitations of individual architectures:} A single architecture may miss some local or global cues. Combining convolutional and transformer-based models can therefore make the predictions more robust.
+\end{itemize}
+
+To address these issues, this study presents an end-to-end deep learning pipeline that includes retinal image preprocessing, augmentation, class imbalance handling, staged model development, weighted ensemble fusion, and ordinal thresholding. The final model combines ConvNeXt-Small, EfficientNetV2-S, EfficientNet-B3, and Swin-Tiny to grade images across five DR severity levels.
+
+\section{Related Work}
+
+Diabetic retinopathy classification has been widely studied in medical image analysis and artificial intelligence \cite{b1,b2}. Earlier systems often extracted handcrafted retinal features, including vessels, exudates, microaneurysms, and hemorrhages, and then used classifiers such as support vector machines, random forests, or k-nearest neighbor algorithms. These approaches were useful, but their performance depended heavily on how well the features were designed and extracted.
+
+Deep learning reduced this dependence on manual feature engineering. CNN architectures such as ResNet, DenseNet, EfficientNet, Inception, and Xception can learn retinal representations directly from fundus images \cite{b5,b6,b9,b10,b11,b12}. More recent transformer-based and modern convolutional models have also become attractive because they can capture both local lesions and broader contextual patterns \cite{b7,b8}.
+
+Ensemble learning is another common strategy in medical image classification. Combining several models can reduce prediction variance and often improves robustness compared with relying on a single classifier. Public datasets such as EyePACS, APTOS, Messidor, and DDR are frequently used for evaluating DR detection and grading systems \cite{b15,b16,b17}, although comparisons across studies must be interpreted carefully because splits, preprocessing choices, and evaluation protocols may differ.
+
+\section{Proposed System}
+
+Despite this progress, automated DR grading still faces practical difficulties, including class imbalance, inconsistent image quality, illumination changes, overlapping visual boundaries between adjacent stages, and limited generalization across datasets \cite{b7,b10,b12}. Our system is designed around these issues and uses a multi-stage pipeline with preprocessing, augmentation, model training, ensemble fusion, and ordinal thresholding.
+
+Given a retinal fundus image, the pipeline assigns one of five DR grades, from 0 to 4. The overall architecture is illustrated in Fig.~\ref{fig:proposed_system}.
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=0.94\textwidth]{p2.jpg}
+    \caption{Overview of the proposed diabetic retinopathy grading pipeline.}
+    \label{fig:proposed_system}
+\end{figure*}
+
+The Diabetic Retinopathy Detection EyePACS dataset \cite{b15} was selected as the primary dataset. It contains approximately 35,000 retinal fundus images labeled according to five DR severity levels: 0, 1, 2, 3, and 4. These images include different retinal findings associated with diabetic retinopathy, such as microaneurysms, hemorrhages, and exudates.
+
+The dataset was clearly imbalanced: the ``No DR (0)'' category contained many more images than the severe DR categories. The images also differed in resolution, illumination, and overall quality. For this reason, each image was converted to RGB, resized according to the input size required by the model (224$\times$224 or 384$\times$384), and normalized with ImageNet mean and standard deviation values.
+
+During training, we used retinal-image-oriented augmentation, including Contrast Limited Adaptive Histogram Equalization (CLAHE), gamma correction, random resized cropping, and Gaussian noise. CLAHE helped enhance local contrast around retinal structures, while gamma correction and noise augmentation exposed the models to variations that can occur during image acquisition.
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=0.9\columnwidth]{p3.jpg}
+    \caption{Class distribution of the diabetic retinopathy dataset used in this study.}
+    \label{fig:data_distribution}
+\end{figure}
+
+We divided the labeled EyePACS data into training and held-out validation subsets using a stratified 80/20 split, so that each DR severity level kept approximately the same proportion in both subsets. The training subset contained 28,100 images and was used for learning, augmentation, loss optimization, and parameter updates. The held-out validation subset contained 7,026 images and was used as an internal test-style set for model selection, threshold analysis, and final reporting. No validation image was used to update model weights. Augmentation was applied only to the training images; validation images were only resized and normalized. Table~\ref{tab:data_split} summarizes the split.
+
+\begin{table}[!t]
+\centering
+\caption{Train and Internal Evaluation Split of the EyePACS Dataset}
+\label{tab:data_split}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{lccc}
+\hline
+\textbf{Subset} & \textbf{Images} & \textbf{Ratio} & \textbf{Purpose} \\
+\hline
+Training set & 28,100 & 80\% & Model learning and optimization \\
+Held-out validation / internal test set & 7,026 & 20\% & Model selection and final evaluation \\
+Total labeled data & 35,126 & 100\% & EyePACS labeled fundus images \\
+\hline
+\end{tabular}}
+\end{table}
+
+In the final stages, we focused on three model families: ConvNeXt, EfficientNet, and Swin Transformer. ConvNeXt was included for its modern convolutional design and ability to learn local lesion patterns. EfficientNet models were used because they offer a favorable balance between accuracy and computational cost. Swin Transformer was added to bring global contextual information through shifted-window self-attention.
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=0.72\columnwidth]{model2.png}
+    \caption{Architecture of the proposed ensemble model for diabetic retinopathy classification.}
+    \label{fig:ensemble_architecture}
+\end{figure}
+
+Rather than selecting only one architecture, we combined the outputs of ConvNeXt-Small, EfficientNetV2-S, EfficientNet-B3, and Swin-Tiny using weighted softmax fusion. The aim was to let each model contribute its strongest representation while reducing the risk of unstable single-model predictions.
+The ensemble weights were determined empirically from validation QWK, stability, and complementary behavior. ConvNeXt-Small received the largest weight (50\%), followed by EfficientNetV2-S (30\%), EfficientNet-B3 (15\%), and Swin-Tiny (5\%). Fusion was performed at the softmax probability level: weighted probabilities were averaged, an expected value was computed over the ordered DR grades, and ordinal thresholds mapped this value to the final class. This keeps the CNN and transformer outputs compatible while respecting the ordinal nature of DR severity.
+
+\begin{table}[!t]
+\centering
+\caption{Architectural Details and Fusion Strategy of the Final Ensemble Model}
+\label{tab:ensemble_weights}
+\scriptsize
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{p{0.18\columnwidth}p{0.24\columnwidth}p{0.23\columnwidth}p{0.27\columnwidth}}
+\hline
+\textbf{Model} & \textbf{Layers / Output} & \textbf{Fine-Tuning Strategy} & \textbf{Role} \\
+\hline
+ConvNeXt-Small & GAP + FC + Softmax & Final blocks + classifier & Main model with high accuracy and stable local lesion learning \\
+EfficientNetV2-S & MBConv + GP + Softmax & Top layers fine-tuned & Strong generalization and efficient feature extraction \\
+EfficientNet-B3 & MBConv + FC + Softmax & Last layers retrained & Low-variance contribution and stability support \\
+Swin-Tiny & Transformer Encoder + Head & Transformer blocks tuned & Global contextual feature extraction \\
+\hline
+\end{tabular}}
+
+\vspace{-2pt}
+
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{p{0.18\columnwidth}p{0.12\columnwidth}p{0.28\columnwidth}p{0.34\columnwidth}}
+\hline
+\textbf{Model} & \textbf{Weight} & \textbf{Fusion Method} & \textbf{Contribution} \\
+\hline
+ConvNeXt-Small & 50\% & Weighted softmax averaging & Dominant decision maker with highest single-model QWK \\
+EfficientNetV2-S & 30\% & Weighted softmax averaging & Improves robustness and generalization \\
+EfficientNet-B3 & 15\% & Weighted softmax averaging & Reduces prediction variance and supports stable decisions \\
+Swin-Tiny & 5\% & Weighted softmax averaging & Adds global attention-based contextual cues \\
+\hline
+\multicolumn{4}{c}{\textbf{Final prediction: Expected value calculation + ordinal thresholding}} \\
+\hline
+\end{tabular}}
+\end{table}
+
+\section{Experimental Results}
+
+This section presents the performance of the proposed DR grading framework on the held-out validation subset. The evaluation covers quantitative metrics, representative images, confusion matrix behavior, training curves, and model comparisons.
+
+\subsection{Quantitative Performance Evaluation}
+
+We evaluated the ensemble using Accuracy, Balanced Accuracy, Macro F1 Score, Weighted F1 Score, Precision, Recall, and Quadratic Weighted Kappa (QWK). This combination of metrics was chosen because the dataset is imbalanced and the target labels have an ordinal structure.
+
+Based on Table~\ref{tab:performance_results}, the proposed ensemble achieved strong internal evaluation performance. The QWK value of 0.93 indicates strong ordinal agreement between the predicted DR grades and the reference labels. The accuracy of 0.90 shows that the majority of retinal images were correctly classified. The balanced accuracy of 0.78 and macro F1 score of 0.76 provide a more realistic view of performance under class imbalance, while the weighted F1 score of 0.88 reflects the model's overall class-frequency-aware classification ability.
+
+\begin{table}[!t]
+\centering
+\caption{Performance Results of the Proposed Ensemble Model on the Held-Out Validation Subset}
+\label{tab:performance_results}
+\renewcommand{\arraystretch}{1.35}
+\setlength{\tabcolsep}{8pt}
+\resizebox{0.85\columnwidth}{!}{
+\begin{tabular}{lc}
+\hline
+\textbf{Metric} & \textbf{Score} \\
+\hline
+Accuracy & 0.90 \\
+Balanced Accuracy & 0.78 \\
+Macro F1 Score & 0.76 \\
+Weighted F1 Score & 0.88 \\
+Precision (Macro) & 0.77 \\
+Recall (Macro) & 0.75 \\
+Quadratic Weighted Kappa (QWK) & 0.93 \\
+\hline
+\end{tabular}}
+\end{table}
+
+\subsection{Effect of Data Augmentation}
+
+Robustness and generalization were improved by applying augmentation techniques during training. These transformations enabled the network to learn under varying lighting conditions, contrast levels, and image distortions that may occur in real fundus images. Fig.~\ref{fig:eye_a} shows sample retinal fundus images from different DR stages. Augmentation preserved the main retinal structures while increasing appearance diversity, which helped reduce overfitting.
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=0.72\columnwidth]{eyes2.png}
+    \caption{Sample retinal fundus images from different diabetic retinopathy severity levels in the dataset.}
+    \label{fig:eye_a}
+\end{figure}
+
+\subsection{Confusion Matrix Analysis}
+
+Fig.~\ref{fig:conf_matrix} shows the confusion matrix on the held-out validation subset and gives a class-level view of the predictions. The model performs particularly well in the lower severity classes, where many samples are correctly classified. Most remaining mistakes occur between neighboring stages, especially in the more advanced grades. This pattern is consistent with ordinal medical grading, where adjacent categories often share similar retinal signs. The matrix therefore supports the quantitative results in Table~\ref{tab:performance_results}.
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=0.62\columnwidth]{conmatrix.png}
+    \caption{Confusion matrix of the proposed ensemble model on the held-out validation subset.}
+    \label{fig:conf_matrix}
+\end{figure}
+
+\subsection{Training and Validation Performance}
+
+The training process was analyzed in terms of convergence and generalization. Throughout training, both accuracy and loss curves showed stable learning behavior. Training accuracy increased consistently over epochs, while validation accuracy followed a similar trend without significant divergence. At the same time, training and validation losses gradually decreased and approached a plateau.
+
+These curves suggest stable learning and limited overfitting. Early stopping stopped training near the best validation point and avoided unnecessary updates after convergence. The ensemble therefore learned the training patterns while still maintaining reasonable generalization to unseen retinal images.
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=0.9\columnwidth]{grafik1.jpeg}
+    \caption{Training and validation accuracy and loss curves of the proposed ensemble model over 30 epochs.}
+    \label{fig:training_curves}
+\end{figure}
+
+The curves in Fig.~\ref{fig:training_curves} summarize learning over 30 epochs. Training accuracy increased and training loss decreased, while the validation curves followed a similar pattern. The small gap between training and validation performance suggests that the model learned effectively without a large overfitting effect.
+
+\subsection{Model Comparison}
+
+Table~\ref{tab:comp_perf} compares the proposed ensemble with the individual and intermediate models evaluated during development. The comparison shows how performance improved across the development stages and highlights the final ensemble's stronger QWK score.
+
+\begin{table}[!t]
+\centering
+\caption{Model Performance Comparison}
+\label{tab:comp_perf}
+\scriptsize
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{1.6pt}
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{@{}llcccccc@{}}
+\hline
+\textbf{Model} & \textbf{Stage} & \textbf{Acc.} & \textbf{B.Acc} & \textbf{M.F1} & \textbf{W.F1} & \textbf{QWK} & \textbf{Note} \\
+\hline
+ResNet50 & S1 & 0.76 & 0.60 & 0.58 & 0.74 & 0.62 & Base \\
+DenseNet121 & S1 & 0.77 & 0.62 & 0.60 & 0.75 & 0.64 & Feat. \\
+DenseNet169 & S1 & 0.78 & 0.63 & 0.61 & 0.76 & 0.66 & Deep \\
+InceptionV3 & S1 & 0.77 & 0.61 & 0.59 & 0.75 & 0.63 & Multi \\
+Xception & S1 & 0.78 & 0.62 & 0.60 & 0.76 & 0.65 & Depth \\
+\hline
+EffNet-B3 & S2 & 0.82 & 0.68 & 0.66 & 0.80 & 0.69 & Eff. \\
+Swin-Tiny & S2 & 0.83 & 0.69 & 0.67 & 0.81 & 0.70 & Transf. \\
+Swin-T+Eff & S2 & 0.89 & 0.71 & 0.69 & 0.83 & 0.72 & Ens. \\
+\hline
+EffNet-B3+ & S3 & 0.88 & 0.74 & 0.72 & 0.86 & 0.84 & Tuned \\
+Swin-T+ & S3 & 0.89 & 0.75 & 0.73 & 0.87 & 0.86 & Pipe. \\
+EffNetV2-S & S3 & 0.90 & 0.77 & 0.75 & 0.88 & 0.90 & Mod. \\
+ConvNeXt-S & S3 & 0.91 & 0.78 & 0.76 & 0.89 & 0.91 & Best S \\
+\hline
+\textbf{Final Ens} & \textbf{Final} & \textbf{0.90} & \textbf{0.78} & \textbf{0.76} & \textbf{0.88} & \textbf{0.93} & \textbf{Best} \\
+\hline
+\end{tabular}}
+\end{table}
+
+\subsection{Comparison with Related Studies}
+
+Representative EyePACS-based studies include the deep learning system of Gulshan et al. \cite{b1}, the CNN classifier of Pratt et al. \cite{b2}, the replication study of Voets et al. \cite{b3}, lesion-aware retinal analysis by Lam et al. \cite{b4}, and recent ensemble work using QWK-focused evaluation \cite{b19}. Compared with these works, the proposed method focuses on five-class EyePACS grading and reports QWK = 0.93 on an internal held-out split; however, the result should not be interpreted as a direct clinical benchmark because splits and protocols differ across studies.
+
+\section{Discussion}
+
+The results indicate that the ensemble performs well for DR staging, reaching 90\% accuracy and a QWK score of 0.93. The high QWK is especially important because DR grades are ordered, so near-miss errors are less severe than predictions that jump across several stages. The confusion matrix also shows that the model generally separates early and advanced cases, while most remaining errors occur between neighboring grades, especially Moderate and Severe DR. This is reasonable because adjacent stages often share similar retinal findings.
+
+The improvement from individual models to the final ensemble suggests that the gain is not simply a matter of adding more parameters. Preprocessing, augmentation, class imbalance handling, weighted fusion, and ordinal thresholding all contribute to the final behavior. The CNN-based models mainly capture local lesion patterns, whereas Swin-Tiny adds broader contextual cues. Weighted fusion allows the more stable models to have greater influence without discarding the complementary information from the remaining architectures.
+
+In practice, such a system could be useful as a clinical decision support tool. It may help reduce the burden of fully manual grading, improve consistency, and support large-scale screening programs, especially in regions with limited access to ophthalmologists. Nevertheless, it should be viewed as an assistive tool rather than a replacement for clinical judgment, since diagnosis may also require patient history, examination findings, and other clinical information.
+
+Although the framework performs well on the held-out EyePACS validation subset, the evaluation still comes from an internal split of a single dataset. The reported scores should therefore be interpreted as internal validation results, not as full external clinical validation. Testing on independent datasets such as APTOS 2019, Messidor-2, and DDR is needed to assess robustness across acquisition settings, camera types, annotation protocols, and patient populations \cite{b16,b17}. Future work should also include statistical significance analysis to check whether the differences between the ensemble and individual models are meaningful.
+
+Some limitations remain. Class imbalance is still a concern, particularly for advanced stages with fewer samples. Neighboring stages can also be difficult to separate because their visual findings overlap. In addition, the ensemble requires more computation than a single-model system.
+
+\section{Conclusion and Future Work}
+
+This paper presented an ensemble-based deep learning approach for grading diabetic retinopathy from retinal fundus images. The final system combines ConvNeXt-Small, EfficientNetV2-S, EfficientNet-B3, and Swin-Tiny with weighted softmax fusion, expected value calculation, and ordinal thresholding. On the held-out validation subset, it achieved approximately 90\% accuracy and a QWK score of 0.93, showing that complementary model architectures can improve grading reliability compared with individual models.
+
+The study also emphasizes the role of preprocessing, augmentation, class imbalance handling, and ordinal-aware evaluation in medical image classification. The framework may be useful for DR screening support, but independent external validation is still required before it can be considered for clinical deployment.
+
+Future work will evaluate the framework on additional public datasets such as APTOS 2019, Messidor-2, and DDR to test cross-dataset generalization, robustness, and clinical applicability \cite{b16,b17}. We also plan to explore clinical variables, patient history, and explainable AI methods to make the system more interpretable and practical for real screening workflows.
+
+\begin{thebibliography}{00}
+
+\bibitem{b1}
+V. Gulshan, L. Peng, M. Coram, M. C. Stumpe, D. Wu, A. Narayanaswamy, et al.,
+``Development and validation of a deep learning algorithm for detection of diabetic retinopathy in retinal fundus photographs,''
+\textit{JAMA}, vol. 316, no. 22, pp. 2402--2410, 2016.
+
+\bibitem{b2}
+H. Pratt, F. Coenen, D. M. Broadbent, S. P. Harding, and Y. Zheng,
+``Convolutional neural networks for diabetic retinopathy,''
+\textit{Procedia Computer Science}, vol. 90, pp. 200--205, 2016.
+
+\bibitem{b3}
+M. Voets, K. Mollersen, and L. A. Bongo,
+``Replication study: Development and validation of a deep learning algorithm for detection of diabetic retinopathy in retinal fundus photographs,''
+\textit{PLOS ONE}, vol. 14, no. 6, 2019.
+
+\bibitem{b4}
+C. Lam, C. Yu, L. Huang, and D. Rubin,
+``Retinal lesion detection with deep learning using image patches,''
+\textit{Investigative Ophthalmology \& Visual Science}, vol. 59, no. 1, pp. 590--596, 2018.
+
+\bibitem{b5}
+M. Tan and Q. Le,
+``EfficientNet: Rethinking model scaling for convolutional neural networks,''
+in \textit{Proc. International Conference on Machine Learning (ICML)}, 2019.
+
+\bibitem{b6}
+M. Tan and Q. Le,
+``EfficientNetV2: Smaller models and faster training,''
+in \textit{Proc. International Conference on Machine Learning (ICML)}, 2021.
+
+\bibitem{b7}
+Z. Liu, H. Mao, C.-Y. Wu, C. Feichtenhofer, T. Darrell, and S. Xie,
+``A ConvNet for the 2020s,''
+in \textit{Proc. IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)}, 2022.
+
+\bibitem{b8}
+Z. Liu, Y. Lin, Y. Cao, H. Hu, Y. Wei, Z. Zhang, et al.,
+``Swin Transformer: Hierarchical vision transformer using shifted windows,''
+in \textit{Proc. IEEE/CVF International Conference on Computer Vision (ICCV)}, 2021.
+
+\bibitem{b9}
+K. He, X. Zhang, S. Ren, and J. Sun,
+``Deep residual learning for image recognition,''
+in \textit{Proc. IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}, 2016, pp. 770--778.
+
+\bibitem{b10}
+G. Huang, Z. Liu, L. Van Der Maaten, and K. Q. Weinberger,
+``Densely connected convolutional networks,''
+in \textit{Proc. IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}, 2017, pp. 4700--4708.
+
+\bibitem{b11}
+F. Chollet,
+``Xception: Deep learning with depthwise separable convolutions,''
+in \textit{Proc. IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}, 2017, pp. 1251--1258.
+
+\bibitem{b12}
+C. Szegedy, V. Vanhoucke, S. Ioffe, J. Shlens, and Z. Wojna,
+``Rethinking the Inception architecture for computer vision,''
+in \textit{Proc. IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}, 2016, pp. 2818--2826.
+
+\bibitem{b13}
+D. P. Kingma and J. Ba,
+``Adam: A method for stochastic optimization,''
+in \textit{Proc. International Conference on Learning Representations (ICLR)}, 2015.
+
+\bibitem{b14}
+T.-Y. Lin, P. Goyal, R. Girshick, K. He, and P. Dollar,
+``Focal loss for dense object detection,''
+in \textit{Proc. IEEE International Conference on Computer Vision (ICCV)}, 2017, pp. 2980--2988.
+
+\bibitem{b15}
+Kaggle,
+``Diabetic Retinopathy Detection Dataset,'' 2015. [Online]. Available: https://www.kaggle.com/c/diabetic-retinopathy-detection
+
+\bibitem{b16}
+Asia Pacific Tele-Ophthalmology Society,
+``APTOS 2019 blindness detection,'' Kaggle Competition, 2019. [Online]. Available: https://www.kaggle.com/c/aptos2019-blindness-detection
+
+\bibitem{b17}
+E. Decenciere, G. Cazuguel, X. Zhang, G. Thibault, J.-C. Klein, F. Meyer, et al.,
+``TeleOphta: Machine learning and image processing methods for teleophthalmology,''
+\textit{IRBM}, vol. 34, no. 2, pp. 196--203, 2013.
+
+\bibitem{b18}
+T. Li, Y. Gao, K. Wang, S. Guo, H. Liu, and H. Kang,
+``Diagnostic assessment of deep learning algorithms for diabetic retinopathy screening,''
+\textit{Information Sciences}, vol. 501, pp. 511--522, 2019.
+
+\bibitem{b19}
+S. V. Chilukoti, L. Shan, V. S. Tida, A. S. Maida, and X. Hei,
+``A reliable diabetic retinopathy grading via transfer learning and ensemble learning with quadratic weighted kappa metric,''
+\textit{BMC Medical Informatics and Decision Making}, vol. 24, no. 1, 2024.
+
+\end{thebibliography}
+
+\end{document}
